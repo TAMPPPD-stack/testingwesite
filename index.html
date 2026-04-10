@@ -1,0 +1,530 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Menu, X, Calendar, Trophy, Image as ImageIcon, 
+  Flag, Clock, ArrowRight, ChevronDown, MapPin, 
+  Facebook, Twitter, Instagram, Youtube, CheckCircle, Circle
+} from 'lucide-react';
+
+/* =========================================
+   CUSTOM HOOKS & UTILS
+========================================= */
+
+// Hook untuk animasi pendedahan skrol (scroll reveal)
+const useScrollReveal = () => {
+  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, isVisible];
+};
+
+/* =========================================
+   COMPONENTS
+========================================= */
+
+const Navbar = () => {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const navLinks = ['Home', 'News', 'Calendar', 'Regulation', 'Media Center'];
+
+  return (
+    <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-[#0b0b0b]/95 backdrop-blur-md py-3 shadow-[0_4px_30px_rgba(0,0,0,0.5)]' : 'bg-transparent py-6'}`}>
+      <div className="max-w-7xl mx-auto px-4 md:px-8 flex justify-between items-center">
+        {/* Logo */}
+        <div className="text-xl md:text-2xl font-black text-white tracking-widest flex items-center gap-2 cursor-pointer" style={{ fontFamily: "'Oswald', sans-serif" }}>
+          <Flag className="text-[#ff4500]" size={32} />
+          <span>MSB<span className="text-[#ff4500]">C</span></span>
+        </div>
+
+        {/* Desktop Nav */}
+        <div className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-bold uppercase tracking-wider text-gray-300" style={{ fontFamily: "'Poppins', sans-serif" }}>
+          {navLinks.map((link) => (
+            <a key={link} href={`#${link.toLowerCase()}`} className="hover:text-[#ff4500] transition-colors duration-300 relative group">
+              {link}
+              <span className="absolute -bottom-2 left-0 w-0 h-[2px] bg-[#ff4500] transition-all duration-300 group-hover:w-full"></span>
+            </a>
+          ))}
+          <div className="relative group cursor-pointer flex items-center gap-1 hover:text-[#ff4500] transition-colors duration-300">
+            RESULTS <ChevronDown size={16} />
+            <div className="absolute top-full right-0 mt-4 w-48 bg-[#141414] border border-[#222] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-xl flex flex-col py-2">
+              <a href="#results" className="px-4 py-2 hover:bg-[#ff4500] hover:text-white transition-colors">1000cc Superbike</a>
+              <a href="#results" className="px-4 py-2 hover:bg-[#ff4500] hover:text-white transition-colors">600cc Supersport</a>
+            </div>
+          </div>
+          
+          <a 
+            href="https://wa.me/601111444790" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="ml-4 bg-transparent border border-[#ff4500] text-[#ff4500] hover:bg-[#ff4500] hover:text-white px-6 py-2 uppercase tracking-widest text-xs font-bold transition-all duration-300"
+          >
+            Get In Touch
+          </a>
+        </div>
+
+        {/* Mobile Toggle */}
+        <button className="lg:hidden text-white hover:text-[#ff4500] transition-colors p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      <div className={`lg:hidden absolute top-full left-0 w-full bg-[#0b0b0b] border-t border-[#222] flex flex-col overflow-hidden transition-all duration-500 ease-in-out ${mobileMenuOpen ? 'max-h-[100vh] opacity-100 py-6' : 'max-h-0 opacity-0 py-0'}`} style={{ fontFamily: "'Oswald', sans-serif" }}>
+         {[...navLinks, 'Results'].map((link) => (
+          <a key={link} href={`#${link.toLowerCase()}`} className="text-white hover:text-[#ff4500] text-2xl py-4 px-8 uppercase tracking-widest border-b border-[#1a1a1a] last:border-0" onClick={() => setMobileMenuOpen(false)}>
+            {link}
+          </a>
+        ))}
+        <div className="px-8 mt-6">
+          <a 
+            href="https://wa.me/601111444790" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex justify-center items-center w-full bg-[#ff4500] text-white px-6 py-4 uppercase tracking-widest text-lg font-bold transition-all duration-300 rounded-sm"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Get In Touch
+          </a>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+const Hero = () => {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [ref, isVisible] = useScrollReveal();
+
+  useEffect(() => {
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + 12); 
+    targetDate.setHours(15, 0, 0, 0);
+
+    const timer = setInterval(() => {
+      const difference = targetDate - new Date();
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((difference / 1000 / 60) % 60),
+          seconds: Math.floor((difference / 1000) % 60),
+        });
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <section id="home" className="relative h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-[#0b0b0b]">
+      {/* Background Image & Gradient Overlay */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center z-0 scale-105 transform transition-transform duration-[20s]"
+        style={{ backgroundImage: "url('https://images.unsplash.com/photo-1568758832095-207a10eb1b00?q=80&w=2070&auto=format&fit=crop')" }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0b] via-[#0b0b0b]/60 to-transparent z-10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-transparent to-transparent z-10" />
+
+      <div ref={ref} className="relative z-20 max-w-7xl mx-auto px-4 md:px-8 flex flex-col w-full pt-20">
+        <div className={`transition-all duration-1000 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <h2 className="text-[#ff4500] font-bold tracking-[0.2em] uppercase mb-4 text-xs md:text-sm lg:text-base flex items-center gap-2" style={{ fontFamily: "'Poppins', sans-serif" }}>
+            <span className="w-6 md:w-8 h-[2px] bg-[#ff4500]"></span> Where Speed Meets Excellence
+          </h2>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black text-white uppercase leading-[1.1] md:leading-[0.9] mb-8 drop-shadow-2xl max-w-3xl" style={{ fontFamily: "'Oswald', sans-serif" }}>
+            Malaysia <br className="hidden sm:block" /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">Superbike</span> <br className="hidden sm:block" /> Championship
+          </h1>
+          
+          <div className="flex flex-col sm:flex-row gap-4 mb-12 md:mb-16">
+            <button className="bg-[#ff4500] text-white px-8 py-4 uppercase tracking-widest text-sm font-bold hover:bg-white hover:text-[#0b0b0b] transition-all duration-300 flex items-center justify-center gap-2 group w-full sm:w-auto" style={{ fontFamily: "'Poppins', sans-serif" }}>
+              View Results <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </button>
+            <button className="bg-transparent border border-white/30 text-white px-8 py-4 uppercase tracking-widest text-sm font-bold hover:bg-white hover:text-[#0b0b0b] transition-all duration-300 backdrop-blur-sm w-full sm:w-auto" style={{ fontFamily: "'Poppins', sans-serif" }}>
+              Upcoming Events
+            </button>
+          </div>
+        </div>
+
+        {/* Live Countdown Timer */}
+        <div className={`mt-auto bg-[#141414]/90 backdrop-blur-md border-l-4 border-[#ff4500] p-4 md:p-6 flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6 max-w-4xl transition-all duration-1000 delay-300 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <div className="flex items-center gap-4 w-full md:w-auto">
+            <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#ff4500]/20 flex items-center justify-center flex-shrink-0">
+              <Clock className="text-[#ff4500] animate-pulse" size={20} />
+            </div>
+            <div>
+              <h3 className="text-white font-bold uppercase tracking-wider text-base md:text-xl leading-tight" style={{ fontFamily: "'Oswald', sans-serif" }}>Round 4: Sepang Circuit</h3>
+              <p className="text-gray-400 text-xs md:text-sm" style={{ fontFamily: "'Poppins', sans-serif" }}>Live Broadcast Starts In:</p>
+            </div>
+          </div>
+          
+          <div className="flex gap-4 md:gap-6 text-center text-white w-full md:w-auto justify-center md:justify-end" style={{ fontFamily: "'Oswald', sans-serif" }}>
+            {Object.entries(timeLeft).map(([unit, value]) => (
+              <div key={unit} className="flex flex-col items-center">
+                <span className="text-2xl md:text-4xl font-bold">{value.toString().padStart(2, '0')}</span>
+                <span className="text-[10px] text-gray-500 uppercase tracking-widest" style={{ fontFamily: "'Poppins', sans-serif" }}>{unit}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Features = () => {
+  const [ref, isVisible] = useScrollReveal();
+  const features = [
+    { icon: <Calendar size={36} />, title: 'Race Calendar', desc: 'Upcoming tracks & dates' },
+    { icon: <Clock size={36} />, title: 'Live Results', desc: 'Real-time lap tracking' },
+    { icon: <Trophy size={36} />, title: 'Rider Standings', desc: 'Championship points' },
+    { icon: <ImageIcon size={36} />, title: 'Media Gallery', desc: 'Exclusive photos & videos' },
+  ];
+
+  return (
+    <section className="bg-[#0b0b0b] py-8 md:py-12 relative z-30">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 -mt-16 md:-mt-28 relative z-40">
+        <div ref={ref} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          {features.map((item, idx) => (
+            <div 
+              key={idx} 
+              className={`bg-[#141414] p-6 md:p-8 border border-[#222] hover:border-[#ff4500] group transition-all duration-500 hover:-translate-y-2 cursor-pointer flex flex-col items-center text-center shadow-2xl transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+              style={{ transitionDelay: `${idx * 100}ms` }}
+            >
+              <div className="text-gray-500 mb-4 md:mb-6 group-hover:text-[#ff4500] group-hover:scale-110 transition-all duration-300">
+                {item.icon}
+              </div>
+              <h3 className="text-white text-lg md:text-xl font-bold uppercase mb-2 tracking-wide" style={{ fontFamily: "'Oswald', sans-serif" }}>{item.title}</h3>
+              <p className="text-gray-400 text-xs md:text-sm" style={{ fontFamily: "'Poppins', sans-serif" }}>{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const CalendarSection = () => {
+  const [ref, isVisible] = useScrollReveal();
+  const schedule = [
+    { round: 1, date: '10-12 May 2026', venue: 'Sepang International Circuit', status: 'completed' },
+    { round: 2, date: '14-16 Jun 2026', venue: 'Chang International Circuit', status: 'completed' },
+    { round: 3, date: '20-22 Aug 2026', venue: 'Mandalika International Circuit', status: 'completed' },
+    { round: 4, date: '15-17 Oct 2026', venue: 'Sepang International Circuit', status: 'upcoming' },
+    { round: 5, date: '12-14 Nov 2026', venue: 'Suzuka Circuit', status: 'upcoming' },
+  ];
+
+  return (
+    <section id="calendar" className="bg-[#0b0b0b] py-16 md:py-20 border-t border-[#1a1a1a]">
+      <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <div ref={ref} className={`mb-10 text-center md:text-left transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <h2 className="text-[#ff4500] font-bold tracking-widest uppercase text-xs md:text-sm mb-2" style={{ fontFamily: "'Poppins', sans-serif" }}>Season 2026</h2>
+          <h3 className="text-3xl md:text-5xl font-black text-white uppercase" style={{ fontFamily: "'Oswald', sans-serif" }}>Race Calendar</h3>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          {schedule.map((race, idx) => (
+            <div 
+              key={idx} 
+              className={`bg-[#141414] border border-[#222] p-5 md:p-6 relative overflow-hidden group hover:border-[#ff4500] transition-colors duration-300 ${race.status === 'upcoming' && race.round === 4 ? 'ring-1 ring-[#ff4500] shadow-[0_0_15px_rgba(255,69,0,0.2)]' : ''}`}
+            >
+              <div className="absolute top-0 right-0 bg-[#222] text-gray-400 text-[10px] font-bold px-3 py-1 uppercase tracking-widest rounded-bl-lg">
+                Round {race.round}
+              </div>
+              <div className="mt-4 mb-6">
+                <h4 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide mb-2 leading-tight" style={{ fontFamily: "'Oswald', sans-serif" }}>{race.venue}</h4>
+                <div className="flex items-center gap-2 text-gray-400 text-xs md:text-sm" style={{ fontFamily: "'Poppins', sans-serif" }}>
+                  <Calendar size={14} className="text-[#ff4500]" /> {race.date}
+                </div>
+              </div>
+              <div className="flex items-center justify-between mt-auto pt-4 border-t border-[#222]">
+                <div className="flex items-center gap-2 text-[10px] md:text-xs uppercase font-bold tracking-wider" style={{ fontFamily: "'Poppins', sans-serif" }}>
+                  {race.status === 'completed' ? (
+                    <span className="text-gray-500 flex items-center gap-1"><CheckCircle size={14} /> Completed</span>
+                  ) : race.round === 4 ? (
+                    <span className="text-[#ff4500] flex items-center gap-1 animate-pulse"><Circle size={14} fill="currentColor" /> Next Race</span>
+                  ) : (
+                    <span className="text-white flex items-center gap-1"><Circle size={14} /> Upcoming</span>
+                  )}
+                </div>
+                <button className={`p-2 rounded-full transition-colors ${race.status === 'completed' ? 'bg-[#222] text-white hover:bg-[#ff4500]' : 'bg-[#ff4500] text-white hover:bg-white hover:text-[#0b0b0b]'}`}>
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const ResultsTable = () => {
+  const [ref, isVisible] = useScrollReveal();
+  const [category, setCategory] = useState('1000cc');
+
+  const standings = [
+    { rank: 1, rider: 'Ahmad Daniel', number: '27', team: 'Yamaha Racing', points: 145 },
+    { rank: 2, rider: 'Azlan Shah', number: '25', team: 'BMW Motorrad', points: 132 },
+    { rank: 3, rider: 'Kasma Daniel', number: '12', team: 'Yamaha Racing', points: 128 },
+    { rank: 4, rider: 'Zaqhwan Zaidi', number: '21', team: 'Honda Asia-Dream', points: 110 },
+    { rank: 5, rider: 'Ibrahim Norrodin', number: '8', team: 'BMW Motorrad', points: 95 },
+  ];
+
+  return (
+    <section id="results" className="bg-[#0b0b0b] py-16 md:py-20 relative overflow-hidden border-t border-[#1a1a1a]">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+        <div ref={ref} className={`flex flex-col md:flex-row justify-between items-start md:items-end mb-8 pb-6 border-b border-[#222] transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <div className="mb-6 md:mb-0">
+            <h2 className="text-[#ff4500] font-bold tracking-widest uppercase text-xs md:text-sm mb-2" style={{ fontFamily: "'Poppins', sans-serif" }}>Championship</h2>
+            <h3 className="text-3xl md:text-5xl font-black text-white uppercase" style={{ fontFamily: "'Oswald', sans-serif" }}>Rider Standings</h3>
+          </div>
+          
+          <div className="w-full md:w-auto">
+            <select 
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="bg-[#141414] text-white border border-[#333] py-3 px-4 uppercase text-xs font-bold tracking-wider outline-none focus:border-[#ff4500] transition-colors w-full md:min-w-[200px]"
+              style={{ fontFamily: "'Poppins', sans-serif" }}
+            >
+              <option value="1000cc">1000cc Superbike</option>
+              <option value="600cc">600cc Supersport</option>
+              <option value="250cc">250cc Quarter-liter</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto bg-[#141414] border border-[#222]">
+          <table className="w-full text-left border-collapse min-w-[600px]" style={{ fontFamily: "'Poppins', sans-serif" }}>
+            <thead className="bg-[#1a1a1a]">
+              <tr>
+                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest w-16 text-center">Pos</th>
+                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest w-20 text-center">No.</th>
+                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest">Rider</th>
+                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest hidden sm:table-cell">Team</th>
+                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest text-right">Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {standings.map((row) => (
+                <tr key={row.rank} className="border-t border-[#222] hover:bg-[#1f1f1f] transition-colors group">
+                  <td className="py-4 px-4 text-center">
+                    <div className={`inline-flex items-center justify-center w-8 h-8 rounded-full font-black text-base ${
+                      row.rank === 1 ? 'bg-[#FFD700] text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]' : 
+                      row.rank === 2 ? 'bg-[#C0C0C0] text-black' : 
+                      row.rank === 3 ? 'bg-[#CD7F32] text-black' : 
+                      'text-gray-500'
+                    }`} style={{ fontFamily: "'Oswald', sans-serif" }}>
+                      {row.rank}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4 text-center">
+                    <span className="text-gray-500 font-bold italic group-hover:text-white transition-colors text-lg" style={{ fontFamily: "'Oswald', sans-serif" }}>#{row.number}</span>
+                  </td>
+                  <td className="py-4 px-4">
+                    <div className="text-white font-bold text-base uppercase tracking-wide">{row.rider}</div>
+                    <div className="sm:hidden text-[10px] text-gray-500 mt-1 uppercase">{row.team}</div>
+                  </td>
+                  <td className="py-4 px-4 text-gray-400 text-xs hidden sm:table-cell uppercase font-medium">{row.team}</td>
+                  <td className="py-4 px-4 text-right text-[#ff4500] font-black text-xl md:text-2xl" style={{ fontFamily: "'Oswald', sans-serif" }}>{row.points}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const NewsGrid = () => {
+  const [ref, isVisible] = useScrollReveal();
+  const news = [
+    { title: "Sepang Track Resurfaced for Round 4", img: "https://images.unsplash.com/photo-1541447237128-f4cac6140ee5?q=80&w=800&auto=format&fit=crop", excerpt: "Riders report massive grip improvements leading up to this weekend's clash." },
+    { title: "New Regulation Changes for 2026 Season", img: "https://i.postimg.cc/Z5Z1m8CP/BENELLI-TRX-502-ADVENTURE-TWIN-2.webp", excerpt: "Aerodynamic winglet restrictions announced to level the playing field." },
+    { title: "Interview: The Rise of Young Rookies", img: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=800&auto=format&fit=crop", excerpt: "We sat down with the top 3 newcomers challenging the veterans." }
+  ];
+
+  return (
+    <section id="news" className="bg-[#0b0b0b] py-16 md:py-20 border-t border-[#1a1a1a]">
+      <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <div ref={ref} className={`flex justify-between items-end mb-10 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <div>
+            <h2 className="text-[#ff4500] font-bold tracking-widest uppercase text-xs md:text-sm mb-2" style={{ fontFamily: "'Poppins', sans-serif" }}>Media Center</h2>
+            <h3 className="text-3xl md:text-5xl font-black text-white uppercase" style={{ fontFamily: "'Oswald', sans-serif" }}>Latest News</h3>
+          </div>
+          <button className="hidden sm:flex items-center gap-2 text-white hover:text-[#ff4500] font-bold uppercase tracking-wider text-xs transition-colors">
+            View All <ArrowRight size={14} />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          {news.map((item, idx) => (
+            <div key={idx} className="bg-[#141414] group cursor-pointer border border-[#222] hover:border-[#ff4500] transition-colors duration-500 flex flex-col h-full overflow-hidden">
+              <div className="overflow-hidden h-48 md:h-60 relative">
+                <img src={item.img} alt={item.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141414] to-transparent opacity-60"></div>
+              </div>
+              <div className="p-6 flex flex-col flex-grow">
+                <h3 className="text-xl md:text-2xl font-bold text-white mb-3 group-hover:text-[#ff4500] transition-colors leading-tight" style={{ fontFamily: "'Oswald', sans-serif" }}>{item.title}</h3>
+                <p className="text-gray-400 text-xs md:text-sm mb-6 flex-grow leading-relaxed" style={{ fontFamily: "'Poppins', sans-serif" }}>{item.excerpt}</p>
+                <div className="flex items-center justify-between mt-auto border-t border-[#222] pt-4">
+                  <span className="text-[#ff4500] font-bold text-xs uppercase tracking-wider">Read More</span>
+                  <ArrowRight size={16} className="text-[#ff4500] group-hover:translate-x-2 transition-transform" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Footer = () => (
+  <footer className="bg-black pt-16 md:pt-20 pb-10 border-t border-[#1a1a1a]">
+    <div className="max-w-7xl mx-auto px-4 md:px-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+        <div>
+          <div className="text-2xl font-black text-white tracking-widest mb-6 flex items-center gap-2" style={{ fontFamily: "'Oswald', sans-serif" }}>
+            <Flag className="text-[#ff4500]" size={28} />
+            <span>MSB<span className="text-[#ff4500]">C</span></span>
+          </div>
+          <p className="text-gray-500 text-xs md:text-sm mb-6 leading-relaxed">The premier motorcycle racing championship in Malaysia. Built for speed and excellence.</p>
+          <div className="flex gap-4 text-gray-400">
+            <Facebook size={18} className="hover:text-[#ff4500] cursor-pointer" />
+            <Twitter size={18} className="hover:text-[#ff4500] cursor-pointer" />
+            <Instagram size={18} className="hover:text-[#ff4500] cursor-pointer" />
+            <Youtube size={18} className="hover:text-[#ff4500] cursor-pointer" />
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-white font-bold uppercase tracking-widest mb-6 text-sm" style={{ fontFamily: "'Oswald', sans-serif" }}>Quick Links</h4>
+          <ul className="text-gray-500 text-xs md:text-sm space-y-3 font-medium">
+            <li><a href="#" className="hover:text-[#ff4500]">Rider Standings</a></li>
+            <li><a href="#" className="hover:text-[#ff4500]">Race Calendar</a></li>
+            <li><a href="#" className="hover:text-[#ff4500]">Technical Regulations</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-white font-bold uppercase tracking-widest mb-6 text-sm" style={{ fontFamily: "'Oswald', sans-serif" }}>Contact Us</h4>
+          <ul className="text-gray-500 text-xs md:text-sm space-y-4 font-medium mb-6">
+            <li className="flex items-start gap-2">
+              <MapPin size={16} className="text-[#ff4500] mt-1 flex-shrink-0" />
+              <span>Sepang International Circuit, Selangor.</span>
+            </li>
+          </ul>
+          <a 
+            href="https://wa.me/601111444790" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center w-full bg-[#25D366] text-[#0b0b0b] px-6 py-3 uppercase font-bold text-xs tracking-wider hover:bg-white transition-colors rounded-sm"
+          >
+            Contact Us Today
+          </a>
+        </div>
+
+        <div>
+          <h4 className="text-white font-bold uppercase tracking-widest mb-6 text-sm" style={{ fontFamily: "'Oswald', sans-serif" }}>Official Partners</h4>
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="h-10 bg-[#141414] border border-[#222] rounded flex items-center justify-center text-[10px] text-gray-600 font-bold uppercase tracking-tighter">Sponsor {i}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="text-center md:flex justify-between items-center text-gray-600 text-[10px] md:text-xs border-t border-[#1a1a1a] pt-8 font-medium">
+        <p>&copy; {new Date().getFullYear()} Malaysia Superbike Championship. All rights reserved.</p>
+        <div className="flex gap-4 justify-center mt-4 md:mt-0">
+          <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+/* =========================================
+   MAIN APP COMPONENT
+========================================= */
+export default function App() {
+  // Suntikan Meta Tags untuk PWA/Official App Feel
+  useEffect(() => {
+    const metaConfig = [
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+      { name: 'apple-mobile-web-app-title', content: 'MSBC Official' },
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'theme-color', content: '#0b0b0b' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover' }
+    ];
+
+    metaConfig.forEach(tag => {
+      let element = document.querySelector(`meta[name="${tag.name}"]`);
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute('name', tag.name);
+        document.head.appendChild(element);
+      }
+      element.setAttribute('content', tag.content);
+    });
+
+    // Menukar tajuk dokumen secara dinamik
+    document.title = "MSBC | Malaysia Superbike Championship";
+  }, []);
+
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #0b0b0b; margin: 0; padding: 0; }
+        ::selection { background-color: #ff4500; color: white; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0b0b; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff4500; }
+
+        /* PWA Adjustments */
+        @supports (padding: env(safe-area-inset-top)) {
+          nav { padding-top: calc(1.5rem + env(safe-area-inset-top)); }
+        }
+      `}</style>
+      
+      <div className="bg-[#0b0b0b] min-h-screen text-gray-100 overflow-x-hidden">
+        <Navbar />
+        <main>
+          <Hero />
+          <Features />
+          <CalendarSection />
+          <ResultsTable />
+          <NewsGrid />
+        </main>
+        <Footer />
+      </div>
+    </>
+  );
+}
