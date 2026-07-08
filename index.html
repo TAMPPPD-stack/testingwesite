@@ -1,530 +1,1632 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Menu, X, Calendar, Trophy, Image as ImageIcon, 
-  Flag, Clock, ArrowRight, ChevronDown, MapPin, 
-  Facebook, Twitter, Instagram, Youtube, CheckCircle, Circle
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tempahan Premis Pusat Kegiatan Guru Pejabat Pendidikan Daerah Bangsar/Pudu</title>
+    <!-- Menggunakan Tailwind CSS untuk susun atur yang pantas dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google untuk tema digital -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-/* =========================================
-   CUSTOM HOOKS & UTILS
-========================================= */
-
-// Hook untuk animasi pendedahan skrol (scroll reveal)
-const useScrollReveal = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(entry.target);
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#050b14',
+                            cyan: '#00f0ff',
+                            purple: '#bc13fe',
+                            blue: '#003cff'
+                        }
+                    }
+                }
+            }
         }
-      },
-      { threshold: 0.1 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
+    </script>
 
-  return [ref, isVisible];
-};
+    <style>
+        body {
+            background-color: #050b14;
+            background-image:
+                linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-/* =========================================
-   COMPONENTS
-========================================= */
+        /* Kesan cahaya di latar belakang */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 20%;
+            left: 20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(188, 19, 254, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+            filter: blur(50px);
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: 10%;
+            right: 10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+            filter: blur(50px);
+        }
 
-const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+        /* Scrollbar Global (Sangat penting supaya iFrame Google Sites nampak kemas dan senada) */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.3);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 240, 255, 0.6);
+        }
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+        /* Rekaan Kotak Kaca (Glassmorphism) */
+        .glass-panel {
+            background: rgba(10, 15, 30, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 240, 255, 0.05);
+        }
 
-  const navLinks = ['Home', 'News', 'Calendar', 'Regulation', 'Media Center'];
+        /* Input styling */
+        .cyber-input {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: #00f0ff;
+            transition: all 0.3s ease;
+        }
 
-  return (
-    <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-[#0b0b0b]/95 backdrop-blur-md py-3 shadow-[0_4px_30px_rgba(0,0,0,0.5)]' : 'bg-transparent py-6'}`}>
-      <div className="max-w-7xl mx-auto px-4 md:px-8 flex justify-between items-center">
-        {/* Logo */}
-        <div className="text-xl md:text-2xl font-black text-white tracking-widest flex items-center gap-2 cursor-pointer" style={{ fontFamily: "'Oswald', sans-serif" }}>
-          <Flag className="text-[#ff4500]" size={32} />
-          <span>MSB<span className="text-[#ff4500]">C</span></span>
+        .cyber-input:focus {
+            outline: none;
+            border-color: #bc13fe;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .cyber-input::placeholder {
+            color: rgba(0, 240, 255, 0.4);
+        }
+
+        /* Menukar warna icon kalendar kepada cerah */
+        ::-webkit-calendar-picker-indicator,
+        ::-webkit-time-picker-indicator {
+            filter: invert(1) sepia(1) saturate(5) hue-rotate(175deg);
+            cursor: pointer;
+        }
+
+        /* Rekaan Butang Futuristik */
+        .cyber-btn {
+            background: transparent;
+            border: 2px solid #00f0ff;
+            color: #00f0ff;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.4), transparent);
+            transition: all 0.4s;
+        }
+
+        .cyber-btn:hover {
+            background: rgba(0, 240, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+            text-shadow: 0 0 5px #00f0ff;
+        }
+
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+
+        .cyber-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Garisan Animasi Hiasan */
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #00f0ff, transparent);
+            opacity: 0.5;
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        /* Modal Animasi */
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.9) translateY(20px);
+            animation: modalIn 0.4s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalIn {
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 font-rajdhani">
+
+    <!-- Navigasi Pengguna (Top Bar) -->
+    <nav id="topNav" class="w-full max-w-4xl flex justify-between items-center mb-6 glass-panel px-6 py-3 rounded-lg hidden z-20">
+        <div class="text-cyber-cyan font-orbitron font-bold">
+            PENGGUNA: <span id="displayUsername" class="text-white"></span>
+            <span id="roleBadge" class="ml-2 px-2 py-1 text-xs rounded bg-cyber-purple/20 text-cyber-purple border border-cyber-purple">USER</span>
         </div>
-
-        {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-bold uppercase tracking-wider text-gray-300" style={{ fontFamily: "'Poppins', sans-serif" }}>
-          {navLinks.map((link) => (
-            <a key={link} href={`#${link.toLowerCase()}`} className="hover:text-[#ff4500] transition-colors duration-300 relative group">
-              {link}
-              <span className="absolute -bottom-2 left-0 w-0 h-[2px] bg-[#ff4500] transition-all duration-300 group-hover:w-full"></span>
-            </a>
-          ))}
-          <div className="relative group cursor-pointer flex items-center gap-1 hover:text-[#ff4500] transition-colors duration-300">
-            RESULTS <ChevronDown size={16} />
-            <div className="absolute top-full right-0 mt-4 w-48 bg-[#141414] border border-[#222] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-xl flex flex-col py-2">
-              <a href="#results" className="px-4 py-2 hover:bg-[#ff4500] hover:text-white transition-colors">1000cc Superbike</a>
-              <a href="#results" className="px-4 py-2 hover:bg-[#ff4500] hover:text-white transition-colors">600cc Supersport</a>
-            </div>
-          </div>
-          
-          <a 
-            href="https://wa.me/601111444790" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="ml-4 bg-transparent border border-[#ff4500] text-[#ff4500] hover:bg-[#ff4500] hover:text-white px-6 py-2 uppercase tracking-widest text-xs font-bold transition-all duration-300"
-          >
-            Get In Touch
-          </a>
-        </div>
-
-        {/* Mobile Toggle */}
-        <button className="lg:hidden text-white hover:text-[#ff4500] transition-colors p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-          {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+        <button onclick="logKeluar()" class="text-red-500 hover:text-red-400 font-bold font-orbitron text-sm border border-red-500/50 px-4 py-1 rounded hover:bg-red-500/10 transition">
+            LOG KELUAR
         </button>
-      </div>
-
-      {/* Mobile Menu */}
-      <div className={`lg:hidden absolute top-full left-0 w-full bg-[#0b0b0b] border-t border-[#222] flex flex-col overflow-hidden transition-all duration-500 ease-in-out ${mobileMenuOpen ? 'max-h-[100vh] opacity-100 py-6' : 'max-h-0 opacity-0 py-0'}`} style={{ fontFamily: "'Oswald', sans-serif" }}>
-         {[...navLinks, 'Results'].map((link) => (
-          <a key={link} href={`#${link.toLowerCase()}`} className="text-white hover:text-[#ff4500] text-2xl py-4 px-8 uppercase tracking-widest border-b border-[#1a1a1a] last:border-0" onClick={() => setMobileMenuOpen(false)}>
-            {link}
-          </a>
-        ))}
-        <div className="px-8 mt-6">
-          <a 
-            href="https://wa.me/601111444790" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="flex justify-center items-center w-full bg-[#ff4500] text-white px-6 py-4 uppercase tracking-widest text-lg font-bold transition-all duration-300 rounded-sm"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Get In Touch
-          </a>
-        </div>
-      </div>
     </nav>
-  );
-};
 
-const Hero = () => {
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [ref, isVisible] = useScrollReveal();
+    <!-- Modul Log Masuk / Daftar -->
+    <div id="authSection" class="glass-panel rounded-2xl w-full max-w-md relative overflow-hidden p-8 border-t-4 border-t-cyber-purple z-20 mt-10">
+        <!-- Logo (Auth) -->
+        <div class="flex justify-center mb-4">
+            <div class="p-1 bg-white rounded-xl shadow-[0_0_15px_rgba(188,19,254,0.4)] inline-block border border-cyber-purple/30">
+                <img src="https://i.postimg.cc/4NcXx1NT/LOGO-PPDBP-FONT-HITAM.png" alt="Logo PPDBP" class="h-48 object-contain max-w-full" onerror="this.src='https://placehold.co/300x100?text=LOGO+PPDBP'">
+            </div>
+        </div>
 
-  useEffect(() => {
-    const targetDate = new Date();
-    targetDate.setDate(targetDate.getDate() + 12); 
-    targetDate.setHours(15, 0, 0, 0);
+        <!-- Nama Portal (Ditambah pada Log Masuk) -->
+        <div class="text-center mb-6">
+            <h1 class="font-orbitron text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan to-cyber-purple tracking-wider drop-shadow-lg leading-snug">
+                TEMPAHAN PREMIS<br>
+                PUSAT KEGIATAN GURU<br>
+                <span class="text-sm md:text-base text-cyber-cyan mt-1 block">PEJABAT PENDIDIKAN DAERAH BANGSAR/PUDU</span>
+            </h1>
+        </div>
 
-    const timer = setInterval(() => {
-      const difference = targetDate - new Date();
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        });
-      }
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+        <h2 class="text-lg font-orbitron font-bold text-center text-cyber-purple mb-6 tracking-wider border-b border-cyber-purple/30 pb-4">PORTAL AKSES</h2>
 
-  return (
-    <section id="home" className="relative h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-[#0b0b0b]">
-      {/* Background Image & Gradient Overlay */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center z-0 scale-105 transform transition-transform duration-[20s]"
-        style={{ backgroundImage: "url('https://images.unsplash.com/photo-1568758832095-207a10eb1b00?q=80&w=2070&auto=format&fit=crop')" }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0b] via-[#0b0b0b]/60 to-transparent z-10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-transparent to-transparent z-10" />
+        <div class="flex mb-6 border-b border-cyber-cyan/30">
+            <button type="button" id="tabLogin" onclick="tukarTabAuth('login')" class="flex-1 pb-2 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition">LOG MASUK</button>
+            <button type="button" id="tabRegister" onclick="tukarTabAuth('register')" class="flex-1 pb-2 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent">DAFTAR</button>
+        </div>
 
-      <div ref={ref} className="relative z-20 max-w-7xl mx-auto px-4 md:px-8 flex flex-col w-full pt-20">
-        <div className={`transition-all duration-1000 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h2 className="text-[#ff4500] font-bold tracking-[0.2em] uppercase mb-4 text-xs md:text-sm lg:text-base flex items-center gap-2" style={{ fontFamily: "'Poppins', sans-serif" }}>
-            <span className="w-6 md:w-8 h-[2px] bg-[#ff4500]"></span> Where Speed Meets Excellence
-          </h2>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black text-white uppercase leading-[1.1] md:leading-[0.9] mb-8 drop-shadow-2xl max-w-3xl" style={{ fontFamily: "'Oswald', sans-serif" }}>
-            Malaysia <br className="hidden sm:block" /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">Superbike</span> <br className="hidden sm:block" /> Championship
-          </h1>
-          
-          <div className="flex flex-col sm:flex-row gap-4 mb-12 md:mb-16">
-            <button className="bg-[#ff4500] text-white px-8 py-4 uppercase tracking-widest text-sm font-bold hover:bg-white hover:text-[#0b0b0b] transition-all duration-300 flex items-center justify-center gap-2 group w-full sm:w-auto" style={{ fontFamily: "'Poppins', sans-serif" }}>
-              View Results <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+        <form id="authForm" class="space-y-4">
+            <div class="space-y-1 relative">
+                <label class="text-xs text-cyber-cyan/70 font-bold">NAMA PENGGUNA</label>
+                <input type="text" id="authUsername" required autocomplete="off" class="cyber-input w-full px-4 py-2 rounded text-lg" placeholder="Taip nama pengguna...">
+                <!-- Kotak Dropdown Cadangan (Hanya untuk Admin) -->
+                <div id="adminSuggestions" class="absolute w-full bg-cyber-dark/95 backdrop-blur-md border border-cyber-cyan rounded-lg mt-1 hidden z-50 max-h-48 overflow-y-auto shadow-[0_5px_15px_rgba(0,240,255,0.3)] custom-scrollbar"></div>
+            </div>
+            <!-- Ruangan Emel (Hanya untuk pendaftaran) -->
+            <div id="registerEmailGroup" class="space-y-1 hidden">
+                <label class="text-xs text-cyber-cyan/70 font-bold">EMEL</label>
+                <input type="email" id="authEmail" class="cyber-input w-full px-4 py-2 rounded text-lg">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs text-cyber-cyan/70 font-bold">KATA LALUAN</label>
+                <input type="password" id="authPassword" required class="cyber-input w-full px-4 py-2 rounded text-lg">
+            </div>
+
+            <!-- Pautan Lupa Kata Laluan -->
+            <div id="forgotPasswordLink" class="text-right mt-1">
+                <button type="button" onclick="bukaLupaKatalaluan()" class="text-xs text-cyber-cyan hover:text-cyber-purple font-orbitron transition-colors tracking-wider">Lupa Kata Laluan?</button>
+            </div>
+
+            <p id="authError" class="text-red-500 text-sm hidden font-bold"></p>
+
+            <button type="submit" id="authBtn" class="cyber-btn w-full py-3 rounded-lg font-orbitron font-bold text-lg mt-4">
+                AKSES SISTEM
             </button>
-            <button className="bg-transparent border border-white/30 text-white px-8 py-4 uppercase tracking-widest text-sm font-bold hover:bg-white hover:text-[#0b0b0b] transition-all duration-300 backdrop-blur-sm w-full sm:w-auto" style={{ fontFamily: "'Poppins', sans-serif" }}>
-              Upcoming Events
-            </button>
-          </div>
-        </div>
-
-        {/* Live Countdown Timer */}
-        <div className={`mt-auto bg-[#141414]/90 backdrop-blur-md border-l-4 border-[#ff4500] p-4 md:p-6 flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6 max-w-4xl transition-all duration-1000 delay-300 transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div className="flex items-center gap-4 w-full md:w-auto">
-            <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#ff4500]/20 flex items-center justify-center flex-shrink-0">
-              <Clock className="text-[#ff4500] animate-pulse" size={20} />
-            </div>
-            <div>
-              <h3 className="text-white font-bold uppercase tracking-wider text-base md:text-xl leading-tight" style={{ fontFamily: "'Oswald', sans-serif" }}>Round 4: Sepang Circuit</h3>
-              <p className="text-gray-400 text-xs md:text-sm" style={{ fontFamily: "'Poppins', sans-serif" }}>Live Broadcast Starts In:</p>
-            </div>
-          </div>
-          
-          <div className="flex gap-4 md:gap-6 text-center text-white w-full md:w-auto justify-center md:justify-end" style={{ fontFamily: "'Oswald', sans-serif" }}>
-            {Object.entries(timeLeft).map(([unit, value]) => (
-              <div key={unit} className="flex flex-col items-center">
-                <span className="text-2xl md:text-4xl font-bold">{value.toString().padStart(2, '0')}</span>
-                <span className="text-[10px] text-gray-500 uppercase tracking-widest" style={{ fontFamily: "'Poppins', sans-serif" }}>{unit}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const Features = () => {
-  const [ref, isVisible] = useScrollReveal();
-  const features = [
-    { icon: <Calendar size={36} />, title: 'Race Calendar', desc: 'Upcoming tracks & dates' },
-    { icon: <Clock size={36} />, title: 'Live Results', desc: 'Real-time lap tracking' },
-    { icon: <Trophy size={36} />, title: 'Rider Standings', desc: 'Championship points' },
-    { icon: <ImageIcon size={36} />, title: 'Media Gallery', desc: 'Exclusive photos & videos' },
-  ];
-
-  return (
-    <section className="bg-[#0b0b0b] py-8 md:py-12 relative z-30">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 -mt-16 md:-mt-28 relative z-40">
-        <div ref={ref} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {features.map((item, idx) => (
-            <div 
-              key={idx} 
-              className={`bg-[#141414] p-6 md:p-8 border border-[#222] hover:border-[#ff4500] group transition-all duration-500 hover:-translate-y-2 cursor-pointer flex flex-col items-center text-center shadow-2xl transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-              style={{ transitionDelay: `${idx * 100}ms` }}
-            >
-              <div className="text-gray-500 mb-4 md:mb-6 group-hover:text-[#ff4500] group-hover:scale-110 transition-all duration-300">
-                {item.icon}
-              </div>
-              <h3 className="text-white text-lg md:text-xl font-bold uppercase mb-2 tracking-wide" style={{ fontFamily: "'Oswald', sans-serif" }}>{item.title}</h3>
-              <p className="text-gray-400 text-xs md:text-sm" style={{ fontFamily: "'Poppins', sans-serif" }}>{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const CalendarSection = () => {
-  const [ref, isVisible] = useScrollReveal();
-  const schedule = [
-    { round: 1, date: '10-12 May 2026', venue: 'Sepang International Circuit', status: 'completed' },
-    { round: 2, date: '14-16 Jun 2026', venue: 'Chang International Circuit', status: 'completed' },
-    { round: 3, date: '20-22 Aug 2026', venue: 'Mandalika International Circuit', status: 'completed' },
-    { round: 4, date: '15-17 Oct 2026', venue: 'Sepang International Circuit', status: 'upcoming' },
-    { round: 5, date: '12-14 Nov 2026', venue: 'Suzuka Circuit', status: 'upcoming' },
-  ];
-
-  return (
-    <section id="calendar" className="bg-[#0b0b0b] py-16 md:py-20 border-t border-[#1a1a1a]">
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
-        <div ref={ref} className={`mb-10 text-center md:text-left transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h2 className="text-[#ff4500] font-bold tracking-widest uppercase text-xs md:text-sm mb-2" style={{ fontFamily: "'Poppins', sans-serif" }}>Season 2026</h2>
-          <h3 className="text-3xl md:text-5xl font-black text-white uppercase" style={{ fontFamily: "'Oswald', sans-serif" }}>Race Calendar</h3>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          {schedule.map((race, idx) => (
-            <div 
-              key={idx} 
-              className={`bg-[#141414] border border-[#222] p-5 md:p-6 relative overflow-hidden group hover:border-[#ff4500] transition-colors duration-300 ${race.status === 'upcoming' && race.round === 4 ? 'ring-1 ring-[#ff4500] shadow-[0_0_15px_rgba(255,69,0,0.2)]' : ''}`}
-            >
-              <div className="absolute top-0 right-0 bg-[#222] text-gray-400 text-[10px] font-bold px-3 py-1 uppercase tracking-widest rounded-bl-lg">
-                Round {race.round}
-              </div>
-              <div className="mt-4 mb-6">
-                <h4 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide mb-2 leading-tight" style={{ fontFamily: "'Oswald', sans-serif" }}>{race.venue}</h4>
-                <div className="flex items-center gap-2 text-gray-400 text-xs md:text-sm" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                  <Calendar size={14} className="text-[#ff4500]" /> {race.date}
-                </div>
-              </div>
-              <div className="flex items-center justify-between mt-auto pt-4 border-t border-[#222]">
-                <div className="flex items-center gap-2 text-[10px] md:text-xs uppercase font-bold tracking-wider" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                  {race.status === 'completed' ? (
-                    <span className="text-gray-500 flex items-center gap-1"><CheckCircle size={14} /> Completed</span>
-                  ) : race.round === 4 ? (
-                    <span className="text-[#ff4500] flex items-center gap-1 animate-pulse"><Circle size={14} fill="currentColor" /> Next Race</span>
-                  ) : (
-                    <span className="text-white flex items-center gap-1"><Circle size={14} /> Upcoming</span>
-                  )}
-                </div>
-                <button className={`p-2 rounded-full transition-colors ${race.status === 'completed' ? 'bg-[#222] text-white hover:bg-[#ff4500]' : 'bg-[#ff4500] text-white hover:bg-white hover:text-[#0b0b0b]'}`}>
-                  <ArrowRight size={18} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const ResultsTable = () => {
-  const [ref, isVisible] = useScrollReveal();
-  const [category, setCategory] = useState('1000cc');
-
-  const standings = [
-    { rank: 1, rider: 'Ahmad Daniel', number: '27', team: 'Yamaha Racing', points: 145 },
-    { rank: 2, rider: 'Azlan Shah', number: '25', team: 'BMW Motorrad', points: 132 },
-    { rank: 3, rider: 'Kasma Daniel', number: '12', team: 'Yamaha Racing', points: 128 },
-    { rank: 4, rider: 'Zaqhwan Zaidi', number: '21', team: 'Honda Asia-Dream', points: 110 },
-    { rank: 5, rider: 'Ibrahim Norrodin', number: '8', team: 'BMW Motorrad', points: 95 },
-  ];
-
-  return (
-    <section id="results" className="bg-[#0b0b0b] py-16 md:py-20 relative overflow-hidden border-t border-[#1a1a1a]">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
-        <div ref={ref} className={`flex flex-col md:flex-row justify-between items-start md:items-end mb-8 pb-6 border-b border-[#222] transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div className="mb-6 md:mb-0">
-            <h2 className="text-[#ff4500] font-bold tracking-widest uppercase text-xs md:text-sm mb-2" style={{ fontFamily: "'Poppins', sans-serif" }}>Championship</h2>
-            <h3 className="text-3xl md:text-5xl font-black text-white uppercase" style={{ fontFamily: "'Oswald', sans-serif" }}>Rider Standings</h3>
-          </div>
-          
-          <div className="w-full md:w-auto">
-            <select 
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="bg-[#141414] text-white border border-[#333] py-3 px-4 uppercase text-xs font-bold tracking-wider outline-none focus:border-[#ff4500] transition-colors w-full md:min-w-[200px]"
-              style={{ fontFamily: "'Poppins', sans-serif" }}
-            >
-              <option value="1000cc">1000cc Superbike</option>
-              <option value="600cc">600cc Supersport</option>
-              <option value="250cc">250cc Quarter-liter</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto bg-[#141414] border border-[#222]">
-          <table className="w-full text-left border-collapse min-w-[600px]" style={{ fontFamily: "'Poppins', sans-serif" }}>
-            <thead className="bg-[#1a1a1a]">
-              <tr>
-                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest w-16 text-center">Pos</th>
-                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest w-20 text-center">No.</th>
-                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest">Rider</th>
-                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest hidden sm:table-cell">Team</th>
-                <th className="py-4 px-4 font-bold text-gray-400 text-[10px] uppercase tracking-widest text-right">Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {standings.map((row) => (
-                <tr key={row.rank} className="border-t border-[#222] hover:bg-[#1f1f1f] transition-colors group">
-                  <td className="py-4 px-4 text-center">
-                    <div className={`inline-flex items-center justify-center w-8 h-8 rounded-full font-black text-base ${
-                      row.rank === 1 ? 'bg-[#FFD700] text-black shadow-[0_0_10px_rgba(255,215,0,0.5)]' : 
-                      row.rank === 2 ? 'bg-[#C0C0C0] text-black' : 
-                      row.rank === 3 ? 'bg-[#CD7F32] text-black' : 
-                      'text-gray-500'
-                    }`} style={{ fontFamily: "'Oswald', sans-serif" }}>
-                      {row.rank}
-                    </div>
-                  </td>
-                  <td className="py-4 px-4 text-center">
-                    <span className="text-gray-500 font-bold italic group-hover:text-white transition-colors text-lg" style={{ fontFamily: "'Oswald', sans-serif" }}>#{row.number}</span>
-                  </td>
-                  <td className="py-4 px-4">
-                    <div className="text-white font-bold text-base uppercase tracking-wide">{row.rider}</div>
-                    <div className="sm:hidden text-[10px] text-gray-500 mt-1 uppercase">{row.team}</div>
-                  </td>
-                  <td className="py-4 px-4 text-gray-400 text-xs hidden sm:table-cell uppercase font-medium">{row.team}</td>
-                  <td className="py-4 px-4 text-right text-[#ff4500] font-black text-xl md:text-2xl" style={{ fontFamily: "'Oswald', sans-serif" }}>{row.points}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const NewsGrid = () => {
-  const [ref, isVisible] = useScrollReveal();
-  const news = [
-    { title: "Sepang Track Resurfaced for Round 4", img: "https://images.unsplash.com/photo-1541447237128-f4cac6140ee5?q=80&w=800&auto=format&fit=crop", excerpt: "Riders report massive grip improvements leading up to this weekend's clash." },
-    { title: "New Regulation Changes for 2026 Season", img: "https://i.postimg.cc/Z5Z1m8CP/BENELLI-TRX-502-ADVENTURE-TWIN-2.webp", excerpt: "Aerodynamic winglet restrictions announced to level the playing field." },
-    { title: "Interview: The Rise of Young Rookies", img: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=800&auto=format&fit=crop", excerpt: "We sat down with the top 3 newcomers challenging the veterans." }
-  ];
-
-  return (
-    <section id="news" className="bg-[#0b0b0b] py-16 md:py-20 border-t border-[#1a1a1a]">
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
-        <div ref={ref} className={`flex justify-between items-end mb-10 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <div>
-            <h2 className="text-[#ff4500] font-bold tracking-widest uppercase text-xs md:text-sm mb-2" style={{ fontFamily: "'Poppins', sans-serif" }}>Media Center</h2>
-            <h3 className="text-3xl md:text-5xl font-black text-white uppercase" style={{ fontFamily: "'Oswald', sans-serif" }}>Latest News</h3>
-          </div>
-          <button className="hidden sm:flex items-center gap-2 text-white hover:text-[#ff4500] font-bold uppercase tracking-wider text-xs transition-colors">
-            View All <ArrowRight size={14} />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {news.map((item, idx) => (
-            <div key={idx} className="bg-[#141414] group cursor-pointer border border-[#222] hover:border-[#ff4500] transition-colors duration-500 flex flex-col h-full overflow-hidden">
-              <div className="overflow-hidden h-48 md:h-60 relative">
-                <img src={item.img} alt={item.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141414] to-transparent opacity-60"></div>
-              </div>
-              <div className="p-6 flex flex-col flex-grow">
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-3 group-hover:text-[#ff4500] transition-colors leading-tight" style={{ fontFamily: "'Oswald', sans-serif" }}>{item.title}</h3>
-                <p className="text-gray-400 text-xs md:text-sm mb-6 flex-grow leading-relaxed" style={{ fontFamily: "'Poppins', sans-serif" }}>{item.excerpt}</p>
-                <div className="flex items-center justify-between mt-auto border-t border-[#222] pt-4">
-                  <span className="text-[#ff4500] font-bold text-xs uppercase tracking-wider">Read More</span>
-                  <ArrowRight size={16} className="text-[#ff4500] group-hover:translate-x-2 transition-transform" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const Footer = () => (
-  <footer className="bg-black pt-16 md:pt-20 pb-10 border-t border-[#1a1a1a]">
-    <div className="max-w-7xl mx-auto px-4 md:px-8">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-        <div>
-          <div className="text-2xl font-black text-white tracking-widest mb-6 flex items-center gap-2" style={{ fontFamily: "'Oswald', sans-serif" }}>
-            <Flag className="text-[#ff4500]" size={28} />
-            <span>MSB<span className="text-[#ff4500]">C</span></span>
-          </div>
-          <p className="text-gray-500 text-xs md:text-sm mb-6 leading-relaxed">The premier motorcycle racing championship in Malaysia. Built for speed and excellence.</p>
-          <div className="flex gap-4 text-gray-400">
-            <Facebook size={18} className="hover:text-[#ff4500] cursor-pointer" />
-            <Twitter size={18} className="hover:text-[#ff4500] cursor-pointer" />
-            <Instagram size={18} className="hover:text-[#ff4500] cursor-pointer" />
-            <Youtube size={18} className="hover:text-[#ff4500] cursor-pointer" />
-          </div>
-        </div>
-
-        <div>
-          <h4 className="text-white font-bold uppercase tracking-widest mb-6 text-sm" style={{ fontFamily: "'Oswald', sans-serif" }}>Quick Links</h4>
-          <ul className="text-gray-500 text-xs md:text-sm space-y-3 font-medium">
-            <li><a href="#" className="hover:text-[#ff4500]">Rider Standings</a></li>
-            <li><a href="#" className="hover:text-[#ff4500]">Race Calendar</a></li>
-            <li><a href="#" className="hover:text-[#ff4500]">Technical Regulations</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="text-white font-bold uppercase tracking-widest mb-6 text-sm" style={{ fontFamily: "'Oswald', sans-serif" }}>Contact Us</h4>
-          <ul className="text-gray-500 text-xs md:text-sm space-y-4 font-medium mb-6">
-            <li className="flex items-start gap-2">
-              <MapPin size={16} className="text-[#ff4500] mt-1 flex-shrink-0" />
-              <span>Sepang International Circuit, Selangor.</span>
-            </li>
-          </ul>
-          <a 
-            href="https://wa.me/601111444790" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-full bg-[#25D366] text-[#0b0b0b] px-6 py-3 uppercase font-bold text-xs tracking-wider hover:bg-white transition-colors rounded-sm"
-          >
-            Contact Us Today
-          </a>
-        </div>
-
-        <div>
-          <h4 className="text-white font-bold uppercase tracking-widest mb-6 text-sm" style={{ fontFamily: "'Oswald', sans-serif" }}>Official Partners</h4>
-          <div className="grid grid-cols-2 gap-3">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="h-10 bg-[#141414] border border-[#222] rounded flex items-center justify-center text-[10px] text-gray-600 font-bold uppercase tracking-tighter">Sponsor {i}</div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="text-center md:flex justify-between items-center text-gray-600 text-[10px] md:text-xs border-t border-[#1a1a1a] pt-8 font-medium">
-        <p>&copy; {new Date().getFullYear()} Malaysia Superbike Championship. All rights reserved.</p>
-        <div className="flex gap-4 justify-center mt-4 md:mt-0">
-          <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-          <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-        </div>
-      </div>
+        </form>
     </div>
-  </footer>
-);
 
-/* =========================================
-   MAIN APP COMPONENT
-========================================= */
-export default function App() {
-  // Suntikan Meta Tags untuk PWA/Official App Feel
-  useEffect(() => {
-    const metaConfig = [
-      { name: 'apple-mobile-web-app-capable', content: 'yes' },
-      { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
-      { name: 'apple-mobile-web-app-title', content: 'MSBC Official' },
-      { name: 'mobile-web-app-capable', content: 'yes' },
-      { name: 'theme-color', content: '#0b0b0b' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover' }
-    ];
+    <!-- Kontena Utama (Aplikasi Tempahan) -->
+    <main id="appSection" class="glass-panel rounded-2xl w-full max-w-4xl relative overflow-hidden p-8 border-t-4 border-t-cyber-cyan hidden">
+        <div class="scan-line"></div>
 
-    metaConfig.forEach(tag => {
-      let element = document.querySelector(`meta[name="${tag.name}"]`);
-      if (!element) {
-        element = document.createElement('meta');
-        element.setAttribute('name', tag.name);
-        document.head.appendChild(element);
-      }
-      element.setAttribute('content', tag.content);
-    });
+        <!-- Pengepala (Header) -->
+        <header class="text-center mb-10 relative z-10 flex flex-col items-center">
+            <!-- Logo (Main App) -->
+            <div class="mb-6 p-1 bg-white rounded-2xl shadow-[0_0_20px_rgba(0,240,255,0.4)] inline-block border border-cyber-cyan/30">
+                <img src="https://i.postimg.cc/4NcXx1NT/LOGO-PPDBP-FONT-HITAM.png" alt="Logo PPDBP" class="h-60 md:h-72 object-contain max-w-full" onerror="this.src='https://placehold.co/400x120?text=LOGO+PPDBP'">
+            </div>
 
-    // Menukar tajuk dokumen secara dinamik
-    document.title = "MSBC | Malaysia Superbike Championship";
-  }, []);
+            <h2 class="text-cyber-cyan text-sm md:text-base tracking-[0.3em] uppercase mb-2">Sistem Bersepadu V2.0</h2>
+            <h1 class="font-orbitron text-2xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan to-cyber-purple tracking-wider drop-shadow-lg leading-snug">
+                TEMPAHAN PREMIS<br>
+                PUSAT KEGIATAN GURU<br>
+                <span class="text-xl md:text-3xl text-cyber-cyan mt-2 block">PEJABAT PENDIDIKAN DAERAH BANGSAR/PUDU</span>
+            </h1>
+            <div class="h-[1px] w-48 bg-gradient-to-r from-transparent via-cyber-cyan to-transparent mx-auto mt-6"></div>
+        </header>
 
-  return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap');
-        
-        html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-        body { background-color: #0b0b0b; margin: 0; padding: 0; }
-        ::selection { background-color: #ff4500; color: white; }
-        
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0b0b0b; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #ff4500; }
+        <!-- Borang Tempahan -->
+        <form id="bookingForm" class="relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        /* PWA Adjustments */
-        @supports (padding: env(safe-area-inset-top)) {
-          nav { padding-top: calc(1.5rem + env(safe-area-inset-top)); }
+                <!-- 1. Pemilihan Premis -->
+                <div class="space-y-2 md:col-span-2">
+                    <label for="premis" class="text-sm text-cyber-cyan font-semibold tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 bg-cyber-purple rounded-full animate-pulse"></span> LOKASI PREMIS <span class="text-red-500 text-lg leading-none">*</span>
+                    </label>
+                    <select id="premis" required
+                        class="cyber-input w-full px-4 py-3 rounded-lg text-lg appearance-none">
+                        <option value="" disabled selected class="text-gray-500">>> PILIH PREMIS <<</option>
+                        <option value="pkg_bangsar" class="bg-cyber-dark text-cyber-cyan">PKG Bangsar</option>
+                        <option value="pkg_pudu" class="bg-cyber-dark text-cyber-cyan">PKG Pudu</option>
+                        <option value="pkg_kampung_pandan" class="bg-cyber-dark text-cyber-cyan">PKG Kampung Pandan</option>
+                    </select>
+                </div>
+
+                <!-- Kontena Bilik & Masa Dinamik (Berbilang Pilihan) -->
+                <div class="md:col-span-2 space-y-4" id="bilikMasaContainer">
+                    <!-- Blok pilihan akan dijana oleh JavaScript di sini -->
+                </div>
+
+                <!-- Butang Tambah Bilik -->
+                <div class="md:col-span-2 mt-2">
+                    <button type="button" onclick="tambahBlokBilik()" class="cyber-btn w-full py-3 rounded-lg font-orbitron font-bold text-sm bg-cyber-cyan/5 border border-dashed border-cyber-cyan hover:bg-cyber-cyan/20 transition-all flex justify-center items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                        TAMBAH BILIK / WAKTU PENGGUNAAN
+                    </button>
+                </div>
+
+                <!-- 4. Nama -->
+                <div class="space-y-2">
+                    <label for="nama" class="text-sm text-cyber-cyan font-semibold tracking-wider">NAMA PENUH <span class="text-red-500 text-lg leading-none">*</span></label>
+                    <input type="text" id="nama" placeholder="Masukkan nama pemohon" required
+                        class="cyber-input w-full px-4 py-3 rounded-lg text-lg">
+                </div>
+
+                <!-- 4. No Telefon -->
+                <div class="space-y-2">
+                    <label for="telefon" class="text-sm text-cyber-cyan font-semibold tracking-wider">NO. TELEFON <span class="text-red-500 text-lg leading-none">*</span></label>
+                    <input type="tel" id="telefon" placeholder="01X-XXXXXXX" pattern="^01[0-9]-?[0-9]{7,8}$" title="Format no. telefon Malaysia (Cth: 012-3456789 atau 0123456789)" required
+                        class="cyber-input w-full px-4 py-3 rounded-lg text-lg">
+                </div>
+
+                <!-- 5. Email Rasmi -->
+                <div class="space-y-2 md:col-span-2">
+                    <label for="email" class="text-sm text-cyber-cyan font-semibold tracking-wider">EMEL RASMI <span class="text-red-500 text-lg leading-none">*</span></label>
+                    <input type="email" id="email" placeholder="nama@organisasi.gov.my" required
+                        class="cyber-input w-full px-4 py-3 rounded-lg text-lg">
+                </div>
+
+                <!-- 6. Organisasi -->
+                <div class="space-y-2">
+                    <label for="organisasi" class="text-sm text-cyber-cyan font-semibold tracking-wider">ORGANISASI / JABATAN <span class="text-red-500 text-lg leading-none">*</span></label>
+                    <input type="text" id="organisasi" placeholder="Nama organisasi" required
+                        class="cyber-input w-full px-4 py-3 rounded-lg text-lg">
+                </div>
+
+                <!-- 7. Unit / Sektor -->
+                <div class="space-y-2">
+                    <label for="unit" class="text-sm text-cyber-cyan font-semibold tracking-wider">UNIT / SEKTOR <span class="text-red-500 text-lg leading-none">*</span></label>
+                    <input type="text" id="unit" placeholder="Cth: Sektor Teknologi Maklumat" required
+                        class="cyber-input w-full px-4 py-3 rounded-lg text-lg">
+                </div>
+
+                <!-- 8. Muat Naik Surat Permohonan -->
+                <div class="space-y-2 md:col-span-2">
+                    <label for="surat" class="text-sm text-cyber-cyan font-semibold tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 bg-cyber-purple rounded-full animate-pulse"></span> MUAT NAIK SURAT PERMOHONAN (PDF/DOCX) <span class="text-red-500 text-lg leading-none">*</span>
+                    </label>
+                    <input type="file" id="surat" accept=".pdf,.doc,.docx" required
+                        class="cyber-input w-full px-4 py-2 rounded-lg text-base text-gray-400
+                               file:mr-4 file:py-2 file:px-4 file:rounded file:border file:border-cyber-cyan
+                               file:text-sm file:font-bold file:bg-transparent file:text-cyber-cyan
+                               hover:file:bg-cyber-cyan/10 file:transition-all file:cursor-pointer file:font-orbitron cursor-pointer">
+                    <p class="text-xs text-gray-500 mt-1 italic">* Saiz maksimum fail: 5MB</p>
+                </div>
+
+            </div>
+
+            <!-- Butang Submit -->
+            <div class="mt-10">
+                <button type="submit" class="cyber-btn w-full py-4 rounded-lg font-orbitron font-bold text-xl flex justify-center items-center gap-3">
+                    HANTAR DATA TEMPAHAN
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </button>
+            </div>
+        </form>
+
+        <!-- Ruang Makluman Status Permohonan -->
+        <div id="statusContainer" class="hidden mt-12 pt-8 border-t border-cyber-cyan/30 relative z-10">
+            <h2 class="text-xl font-orbitron text-cyber-cyan mb-6 flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-cyber-purple" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                REKOD & STATUS PERMOHONAN
+            </h2>
+            <div id="statusList" class="space-y-4 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
+                <!-- Kad Status akan ditambah di sini oleh JavaScript -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Butang Akses Admin (Ditambah di penjuru bawah) -->
+    <button type="button" id="btnAdmin" onclick="bukaAdmin()" class="fixed bottom-6 right-6 z-40 bg-cyber-dark border border-cyber-purple text-cyber-purple px-4 py-2 rounded-lg font-orbitron text-xs hover:bg-cyber-purple hover:text-white hover:shadow-[0_0_15px_rgba(188,19,254,0.6)] transition-all hidden">
+        [ PENTADBIR SISTEM ]
+    </button>
+
+    <!-- Modal Pop-up Berjaya -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel border-t-4 border-green-500 p-8 rounded-2xl max-w-md w-full text-center relative modal-enter">
+            <!-- Icon Berjaya -->
+            <div class="mx-auto w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6 border border-green-500 shadow-[0_0_20px_rgba(34,197,94,0.4)]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+
+            <h3 class="font-orbitron text-2xl font-bold text-white mb-2">TEMPAHAN BERJAYA</h3>
+            <p class="text-gray-300 text-lg mb-6">
+                Tempahan <span id="displayRoom" class="text-cyber-cyan font-bold"></span> telah direkodkan.
+                <br><span class="text-green-400 font-bold text-sm mt-2 block">Notifikasi telah dihantar secara automatik kepada kumpulan pentadbir.</span>
+            </p>
+
+            <button type="button" onclick="closeModal()" class="cyber-btn w-full py-3 rounded-lg font-orbitron font-bold text-sm border-green-500 text-green-500 hover:shadow-[0_0_20px_rgba(34,197,94,0.5)] hover:bg-green-500 hover:text-white transition-all">
+                TUTUP TERMINAL
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Pop-up Ralat / Pertindihan -->
+    <div id="errorModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel border-t-4 border-red-500 p-8 rounded-2xl max-w-md w-full text-center relative modal-enter">
+            <!-- Icon Ralat -->
+            <div class="mx-auto w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mb-6 border border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </div>
+
+            <h3 class="font-orbitron text-2xl font-bold text-white mb-2">RALAT TEMPAHAN</h3>
+            <p id="errorText" class="text-gray-300 text-lg mb-6">Maaf, ralat telah berlaku.</p>
+
+            <button type="button" onclick="closeErrorModal()" class="cyber-btn w-full py-3 rounded-lg font-orbitron font-bold text-sm bg-red-500/20 border-red-500 text-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.5)] hover:bg-red-500/30">
+                KEMBALI KE BORANG
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Lupa Kata Laluan -->
+    <div id="forgotPasswordModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="glass-panel border-t-4 border-cyber-cyan p-8 rounded-2xl max-w-md w-full text-center relative modal-enter">
+            <h3 class="font-orbitron text-2xl font-bold text-cyber-cyan mb-2">RESET KATA LALUAN</h3>
+            <p class="text-gray-300 text-sm mb-6">Sahkan identiti anda untuk mendaftar kata laluan baharu.</p>
+
+            <form id="forgotPasswordForm" class="space-y-4 text-left">
+                <div class="space-y-1">
+                    <label class="text-xs text-cyber-cyan/70 font-bold">NAMA PENGGUNA (ID)</label>
+                    <input type="text" id="resetUsername" required class="cyber-input w-full px-4 py-2 rounded text-lg">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs text-cyber-cyan/70 font-bold">EMEL BERDAFTAR</label>
+                    <input type="email" id="resetEmail" required class="cyber-input w-full px-4 py-2 rounded text-lg">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs text-cyber-cyan/70 font-bold">KATA LALUAN BAHARU</label>
+                    <input type="password" id="resetNewPassword" required minlength="4" class="cyber-input w-full px-4 py-2 rounded text-lg">
+                </div>
+                <p id="resetError" class="text-red-500 text-sm hidden font-bold"></p>
+                <p id="resetSuccess" class="text-cyber-cyan text-sm hidden font-bold"></p>
+
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="tutupLupaKatalaluan()" class="flex-1 py-2 bg-gray-600/20 border border-gray-500 text-gray-400 hover:text-white font-bold rounded transition-colors font-orbitron">
+                        BATAL
+                    </button>
+                    <button type="submit" class="flex-1 py-2 bg-cyber-cyan/10 border border-cyber-cyan text-cyber-cyan hover:bg-cyber-cyan hover:text-black font-bold rounded transition-colors font-orbitron">
+                        TUKAR
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Terminal Pentadbir (Admin Panel) -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="glass-panel border-t-4 border-cyber-purple p-8 rounded-2xl max-w-4xl w-full relative modal-enter max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center mb-6 border-b border-cyber-purple/30 pb-4">
+                <h3 class="font-orbitron text-2xl font-bold text-cyber-purple flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    TERMINAL PENTADBIR
+                </h3>
+                <button onclick="tutupAdmin()" class="text-gray-400 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Tab Admin -->
+            <div class="flex mb-4 border-b border-cyber-cyan/30 flex-shrink-0 overflow-x-auto custom-scrollbar">
+                <button type="button" id="tabAdminPending" onclick="tukarTabAdmin('pending')" class="flex-1 pb-2 px-3 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition text-sm md:text-base whitespace-nowrap">MENUNGGU KELULUSAN</button>
+                <button type="button" id="tabAdminSchedule" onclick="tukarTabAdmin('schedule')" class="flex-1 pb-2 px-3 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent text-sm md:text-base whitespace-nowrap">JADUAL DILULUSKAN</button>
+                <button type="button" id="tabAdminHistory" onclick="tukarTabAdmin('history')" class="flex-1 pb-2 px-3 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent text-sm md:text-base whitespace-nowrap">SEJARAH KESELURUHAN</button>
+                <button type="button" id="tabAdminUsers" onclick="tukarTabAdmin('users')" class="flex-1 pb-2 px-3 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent text-sm md:text-base whitespace-nowrap">PENGGUNA SISTEM</button>
+            </div>
+
+            <!-- Paparan 1: Senarai Menunggu -->
+            <div class="overflow-y-auto custom-scrollbar flex-1 pr-2 space-y-4" id="senaraiAdmin">
+                <!-- Senarai pending masuk sini -->
+            </div>
+
+            <!-- Paparan 2: Jadual Diluluskan (Mengikut Premis) -->
+            <div id="senaraiJadualAdmin" class="hidden flex-col h-full overflow-hidden flex-1">
+                <div class="mb-4 flex-shrink-0">
+                    <label class="text-xs text-cyber-cyan/70 font-bold mb-1 block">TAPIS MENGIKUT LOKASI PREMIS</label>
+                    <select id="filterPremisAdmin" onchange="renderAdminJadual()" class="cyber-input w-full md:w-1/2 px-4 py-2 rounded-lg text-sm appearance-none bg-cyber-dark">
+                        <option value="semua">SEMUA PREMIS</option>
+                        <option value="pkg_bangsar">PKG Bangsar</option>
+                        <option value="pkg_pudu">PKG Pudu</option>
+                        <option value="pkg_kampung_pandan">PKG Kampung Pandan</option>
+                    </select>
+                </div>
+
+                <div class="overflow-y-auto custom-scrollbar flex-1 pr-2">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-cyber-dark/95 backdrop-blur-sm z-10">
+                            <tr>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">PEMOHON / ORGANISASI</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">BILIK PREMIS</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">WAKTU MULA</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">WAKTU TAMAT</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider text-right">TINDAKAN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jadualBilikAdmin">
+                            <!-- Data jadual masuk sini -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Paparan 3: Sejarah Keseluruhan (Ditambah Baharu) -->
+            <div id="senaraiSejarahAdmin" class="hidden flex-col h-full overflow-hidden flex-1">
+                <div class="overflow-y-auto custom-scrollbar flex-1 pr-2">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-cyber-dark/95 backdrop-blur-sm z-10">
+                            <tr>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">PEMOHON / ORGANISASI</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">BILIK / PREMIS</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">TARIKH / MASA</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider text-center">STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jadualSejarahAdmin">
+                            <!-- Data sejarah masuk sini -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Paparan 4: Senarai Pengguna (Ditambah Baharu) -->
+            <div id="senaraiPenggunaAdmin" class="hidden flex-col h-full overflow-hidden flex-1">
+                <div class="overflow-y-auto custom-scrollbar flex-1 pr-2">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-cyber-dark/95 backdrop-blur-sm z-10">
+                            <tr>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">NAMA PENGGUNA (ID)</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">EMEL RASMI</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">KATA LALUAN</th>
+                                <th class="p-3 border-b border-cyber-cyan/50 text-cyber-cyan font-orbitron text-xs md:text-sm tracking-wider">PERANAN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jadualPenggunaAdmin">
+                            <!-- Data pengguna masuk sini -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Integrasi Firebase & Logik Sistem -->
+    <script type="module">
+        // --- MENGIMPORT FIREBASE SDK ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi & Inisialisasi Firebase Cloud
+       const firebaseConfig = {
+  apiKey: "AIzaSyA4RDfamecM0DZZnVs98kyEg_6U5kdfYME",
+  authDomain: "sistem-tempahan-ustp-ppdbp-kl.firebaseapp.com",
+  projectId: "sistem-tempahan-ustp-ppdbp-kl",
+  storageBucket: "sistem-tempahan-ustp-ppdbp-kl.firebasestorage.app",
+  messagingSenderId: "315868217233",
+  appId: "1:315868217233:web:81e8ccc453214c16b66430"
+};
+
+        let app = null;
+        let auth = null;
+        let db = null;
+
+        // Memintas Ralat Google Sites (Jika konfigurasi awan kosong)
+        try {
+            if (Object.keys(firebaseConfig).length > 0) {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            } else {
+                console.warn("Sistem berjalan di luar pelayan asal (Google Sites Mode). Firebase dilaraskan ke mod memori lokal.");
+            }
+        } catch (e) {
+            console.error("Ralat Firebase:", e);
         }
-      `}</style>
-      
-      <div className="bg-[#0b0b0b] min-h-screen text-gray-100 overflow-x-hidden">
-        <Navbar />
-        <main>
-          <Hero />
-          <Features />
-          <CalendarSection />
-          <ResultsTable />
-          <NewsGrid />
-        </main>
-        <Footer />
-      </div>
-    </>
-  );
-}
+
+        // Pengecam Unik Aplikasi
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sistem-tempahan-v2';
+
+        // --- 1. PANGKALAN DATA (MENGGUNAKAN CLOUD FIRESTORE) ---
+        const senaraiAdminTetap = [
+            { username: "S'aleh bin Osman", email: "saleh.osman@moe.gov.my", password: "5813", role: "admin" },
+            { username: "Nadiah Binti Has Bullah", email: "nadiah.hasbullah@moe.gov.my", password: "5972", role: "admin" },
+            { username: "Shahmeer Izzat Bin Sa'abun", email: "shah.izzat@moe.gov.my", password: "5725", role: "admin" }
+        ];
+
+        // Memori Sementara (Disegerak Real-time dengan Firebase)
+        let usersDB = [...senaraiAdminTetap];
+        let pangkalanDataTempahan = [];
+
+        // Memintas Sekatan Keselamatan LocalStorage di dalam iFrame (Google Sites)
+        let currentUser = null;
+        try {
+            currentUser = JSON.parse(localStorage.getItem('cyber_session')) || null;
+        } catch (error) {
+            console.warn("Akses LocalStorage disekat oleh iFrame Google Sites. Sesi bersifat sementara.");
+        }
+
+        let authMode = 'login';
+
+        // --- 2. SISTEM PENGESAHAN FIRESTORE ---
+        async function initFirebaseAuth() {
+            if (!auth) return;
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } catch (tokenError) {
+                        console.warn("Token kustom tidak sepadan (mungkin menggunakan projek Firebase sendiri). Log masuk sebagai tetamu...", tokenError);
+                        await signInAnonymously(auth);
+                    }
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Ralat Pengesahan Firebase:", error);
+            }
+        }
+
+        if (auth && db) {
+            initFirebaseAuth();
+
+            // --- 3. SEGERAKAN DATA MASA-NYATA ---
+            onAuthStateChanged(auth, (user) => {
+                if (!user) return;
+
+                // Dengar (Listen) ke koleksi "users"
+                const usersRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+                onSnapshot(usersRef, (snapshot) => {
+                    let firestoreUsers = [];
+                    snapshot.forEach(doc => firestoreUsers.push(doc.data()));
+                    usersDB = [...senaraiAdminTetap, ...firestoreUsers];
+
+                    // Segarkan senarai pengguna jika admin sedang buka tab Pengguna
+                    if (typeof renderAdminPengguna === 'function' && !document.getElementById('adminModal').classList.contains('hidden')) {
+                        if (adminTabMode === 'users') renderAdminPengguna();
+                    }
+                }, (error) => console.error("Ralat ambil data user:", error));
+
+                // Dengar (Listen) ke koleksi "bookings"
+                const bookingsRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+                onSnapshot(bookingsRef, (snapshot) => {
+                    pangkalanDataTempahan = [];
+                    snapshot.forEach(doc => pangkalanDataTempahan.push(doc.data()));
+
+                    renderUserStatus();
+                    if (!document.getElementById('adminModal').classList.contains('hidden')) {
+                        renderAdminSenarai();
+                        if (adminTabMode === 'schedule') renderAdminJadual();
+                        if (adminTabMode === 'history') renderAdminSejarah();
+                    }
+                }, (error) => console.error("Ralat ambil tempahan:", error));
+            });
+        }
+
+        // --- 4. KAWALAN UI (LOG MASUK / DAFTAR) ---
+        function initAuthUI() {
+            if (currentUser) {
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('appSection').classList.remove('hidden');
+                document.getElementById('topNav').classList.remove('hidden');
+                document.getElementById('displayUsername').innerText = currentUser.username.toUpperCase();
+
+                if (currentUser.role === 'admin') {
+                    document.getElementById('roleBadge').innerText = 'ADMIN';
+                    document.getElementById('roleBadge').className = 'ml-2 px-2 py-1 text-xs rounded bg-yellow-400/20 text-yellow-400 border border-yellow-400';
+                    document.getElementById('btnAdmin').classList.remove('hidden');
+                } else {
+                    document.getElementById('roleBadge').innerText = 'USER';
+                    document.getElementById('roleBadge').className = 'ml-2 px-2 py-1 text-xs rounded bg-cyber-purple/20 text-cyber-purple border border-cyber-purple';
+                    document.getElementById('btnAdmin').classList.add('hidden');
+                }
+                renderUserStatus();
+            } else {
+                document.getElementById('authSection').classList.remove('hidden');
+                document.getElementById('appSection').classList.add('hidden');
+                document.getElementById('topNav').classList.add('hidden');
+                document.getElementById('btnAdmin').classList.add('hidden');
+                document.getElementById('adminModal').classList.add('hidden');
+                window.tukarTabAuth('login');
+            }
+        }
+
+        window.tukarTabAuth = function(mode) {
+            authMode = mode;
+            const errorP = document.getElementById('authError');
+            errorP.classList.add('hidden');
+
+            document.getElementById('authUsername').value = "";
+            document.getElementById('adminSuggestions').classList.add('hidden');
+
+            if (mode === 'login') {
+                document.getElementById('tabLogin').className = "flex-1 pb-2 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition";
+                document.getElementById('tabRegister').className = "flex-1 pb-2 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent";
+                document.getElementById('registerEmailGroup').classList.add('hidden');
+                document.getElementById('authEmail').required = false;
+                document.getElementById('forgotPasswordLink').classList.remove('hidden');
+                document.getElementById('authBtn').innerText = "LOG MASUK";
+            } else {
+                document.getElementById('tabRegister').className = "flex-1 pb-2 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition";
+                document.getElementById('tabLogin').className = "flex-1 pb-2 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent";
+                document.getElementById('registerEmailGroup').classList.remove('hidden');
+                document.getElementById('authEmail').required = true;
+                document.getElementById('forgotPasswordLink').classList.add('hidden');
+                document.getElementById('authBtn').innerText = "DAFTAR AKAUN";
+            }
+        };
+
+        // Hantar Borang Pendaftaran / Log Masuk ke Firebase
+        document.getElementById('authForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const uName = document.getElementById('authUsername').value.trim();
+            const uPass = document.getElementById('authPassword').value;
+            const uEmail = document.getElementById('authEmail').value.trim();
+            const errorP = document.getElementById('authError');
+
+            if (authMode === 'register') {
+                const wujud = usersDB.find(u => u.username === uName);
+                if (wujud) {
+                    errorP.innerText = "Ralat: Nama pengguna telah digunakan!";
+                    errorP.classList.remove('hidden');
+                    return;
+                }
+                const emailWujud = usersDB.find(u => u.email === uEmail);
+                if (emailWujud) {
+                    errorP.innerText = "Ralat: Emel telah didaftarkan!";
+                    errorP.classList.remove('hidden');
+                    return;
+                }
+
+                const newUser = { username: uName, email: uEmail, password: uPass, role: 'user' };
+
+                // Simpan ke Firestore Firebase Jika Modulnya Aktif
+                if (db) {
+                    try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', uName), newUser); }
+                    catch(e) { console.error("Gagal simpan user", e); }
+                } else {
+                    usersDB.push(newUser); // Simpan ke memori lokal jika di Google Sites
+                }
+
+                currentUser = newUser;
+
+                // Pintas halangan iFrame jika menggunakan memori cache
+                try { localStorage.setItem('cyber_session', JSON.stringify(currentUser)); }
+                catch (error) { console.warn("Sesi disekat (iFrame)"); }
+
+                document.getElementById('authForm').reset();
+                initAuthUI();
+            } else {
+                const user = usersDB.find(u => u.username === uName && u.password === uPass);
+                if (!user) {
+                    errorP.innerText = "Ralat: Nama pengguna atau kata laluan salah!";
+                    errorP.classList.remove('hidden');
+                    return;
+                }
+                currentUser = user;
+
+                try { localStorage.setItem('cyber_session', JSON.stringify(currentUser)); }
+                catch (error) { console.warn("Sesi disekat (iFrame)"); }
+
+                document.getElementById('authForm').reset();
+                initAuthUI();
+            }
+        });
+
+        window.logKeluar = function() {
+            currentUser = null;
+            try { localStorage.removeItem('cyber_session'); }
+            catch (error) { console.warn("Gagal memadam sesi (iFrame)"); }
+            initAuthUI();
+        };
+
+        // --- 5. FUNGSI SOKONGAN UI LAIN ---
+        const authUsernameInput = document.getElementById('authUsername');
+        const adminSuggestionsBox = document.getElementById('adminSuggestions');
+
+        authUsernameInput.addEventListener('input', function() {
+            if (authMode !== 'login') {
+                adminSuggestionsBox.classList.add('hidden');
+                return;
+            }
+            const val = this.value.toLowerCase();
+            adminSuggestionsBox.innerHTML = '';
+
+            if (!val) {
+                adminSuggestionsBox.classList.add('hidden');
+                return;
+            }
+            const matches = senaraiAdminTetap.filter(a => a.username.toLowerCase().includes(val));
+            if (matches.length > 0) {
+                matches.forEach(match => {
+                    const div = document.createElement('div');
+                    div.className = "px-4 py-3 hover:bg-cyber-cyan hover:text-black cursor-pointer text-cyber-cyan font-bold transition-colors border-b border-cyber-cyan/20 last:border-0";
+                    div.innerText = match.username;
+                    div.onclick = function() {
+                        authUsernameInput.value = match.username;
+                        adminSuggestionsBox.classList.add('hidden');
+                    };
+                    adminSuggestionsBox.appendChild(div);
+                });
+                adminSuggestionsBox.classList.remove('hidden');
+            } else {
+                adminSuggestionsBox.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.id !== 'authUsername') {
+                adminSuggestionsBox.classList.add('hidden');
+            }
+        });
+
+        window.bukaLupaKatalaluan = function() {
+            document.getElementById('forgotPasswordModal').classList.remove('hidden');
+            document.getElementById('resetError').classList.add('hidden');
+            document.getElementById('resetSuccess').classList.add('hidden');
+            document.getElementById('forgotPasswordForm').reset();
+        };
+
+        window.tutupLupaKatalaluan = function() {
+            document.getElementById('forgotPasswordModal').classList.add('hidden');
+        };
+
+        // Fungsi Reset Kata Laluan Terus di Sistem (Verifikasi Ganda)
+        document.getElementById('forgotPasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const rUsername = document.getElementById('resetUsername').value.trim();
+            const rEmail = document.getElementById('resetEmail').value.trim();
+            const rNewPassword = document.getElementById('resetNewPassword').value;
+            const errorP = document.getElementById('resetError');
+            const successP = document.getElementById('resetSuccess');
+            errorP.classList.add('hidden');
+            successP.classList.add('hidden');
+
+            // Verifikasi pangkalan data: Cari pengguna yang sepadan
+            const user = usersDB.find(u => u.email === rEmail && u.username === rUsername);
+
+            if (user) {
+                if (db) {
+                    try {
+                        // Kemas kini ke dalam koleksi 'users' di Firestore
+                        const updatedUser = { ...user, password: rNewPassword };
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', user.username), updatedUser);
+
+                        successP.innerText = "BERJAYA: Kata laluan telah dikemas kini! Sila log masuk menggunakan kata laluan baharu.";
+                        successP.classList.remove('hidden');
+                        setTimeout(() => window.tutupLupaKatalaluan(), 3500);
+                    } catch (err) {
+                        errorP.innerText = "RALAT: Pangkalan data Firebase gagal diakses.";
+                        errorP.classList.remove('hidden');
+                    }
+                } else {
+                    errorP.innerText = "RALAT: Pangkalan data awan terputus (Offline).";
+                    errorP.classList.remove('hidden');
+                }
+            } else {
+                errorP.innerText = "RALAT: Nama Pengguna dan Emel tidak sepadan/tidak dijumpai.";
+                errorP.classList.remove('hidden');
+            }
+        });
+
+        // --- 6. DATA & LOGIK BORANG TEMPAHAN ---
+        const dataBilik = {
+            "pkg_bangsar": [
+                { nilai: "dewan_kuliah", label: "Dewan Kuliah" },
+                { nilai: "bilik_kuliah", label: "Bilik Kuliah" },
+                { nilai: "bilik_mesyuarat", label: "Bilik Mesyuarat" },
+                { nilai: "studio_green_screen", label: "Studio Green Screen" },
+                { nilai: "dmh", label: "Digital Maker Hub \"DMH\"" }
+            ],
+            "pkg_pudu": [
+                { nilai: "dewan_kuliah", label: "Dewan Kuliah" },
+                { nilai: "bilik_kuliah", label: "Bilik Kuliah" },
+                { nilai: "bilik_mesyuarat", label: "Bilik Mesyuarat" },
+                { nilai: "studio_green_screen", label: "Studio Green Screen" },
+                { nilai: "dmh", label: "Digital Maker Hub \"DMH\"" }
+            ],
+            "pkg_kampung_pandan": [
+                { nilai: "dewan_kuliah", label: "Dewan Kuliah" },
+                { nilai: "bilik_kuliah", label: "Bilik Kuliah" },
+                { nilai: "bilik_mesyuarat", label: "Bilik Mesyuarat" },
+                { nilai: "studio_green_screen", label: "Studio Green Screen" },
+                { nilai: "dmh", label: "Digital Maker Hub \"DMH\"" }
+            ]
+        };
+
+        const premisSelect = document.getElementById('premis');
+        premisSelect.addEventListener('change', function() {
+            const premisDipilih = this.value;
+            const senaraiBilik = dataBilik[premisDipilih];
+            const senaraiDropdownBilik = document.querySelectorAll('.bilik-select');
+
+            senaraiDropdownBilik.forEach(select => {
+                select.innerHTML = '<option value="" disabled selected class="text-gray-500">>> PILIH BILIK <<</option>';
+                select.disabled = false;
+                select.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                senaraiBilik.forEach(function(bilik) {
+                    const option = document.createElement('option');
+                    option.value = bilik.nilai;
+                    option.textContent = bilik.label;
+                    option.className = "bg-cyber-dark text-cyber-cyan";
+                    select.appendChild(option);
+                });
+            });
+        });
+
+        let bilikBlockCount = 0;
+        const pilihanMasaHTML = `
+            <option value="" disabled selected class="text-gray-500">>> PILIH MASA <<</option>
+            <option value="08:00" class="bg-cyber-dark text-cyber-cyan">08:00 PAGI</option>
+            <option value="08:30" class="bg-cyber-dark text-cyber-cyan">08:30 PAGI</option>
+            <option value="09:00" class="bg-cyber-dark text-cyber-cyan">09:00 PAGI</option>
+            <option value="09:30" class="bg-cyber-dark text-cyber-cyan">09:30 PAGI</option>
+            <option value="10:00" class="bg-cyber-dark text-cyber-cyan">10:00 PAGI</option>
+            <option value="10:30" class="bg-cyber-dark text-cyber-cyan">10:30 PAGI</option>
+            <option value="11:00" class="bg-cyber-dark text-cyber-cyan">11:00 PAGI</option>
+            <option value="11:30" class="bg-cyber-dark text-cyber-cyan">11:30 PAGI</option>
+            <option value="12:00" class="bg-cyber-dark text-cyber-cyan">12:00 TENGAH HARI</option>
+            <option value="12:30" class="bg-cyber-dark text-cyber-cyan">12:30 TENGAH HARI</option>
+            <option value="13:00" class="bg-cyber-dark text-cyber-cyan">01:00 PETANG</option>
+            <option value="13:30" class="bg-cyber-dark text-cyber-cyan">01:30 PETANG</option>
+            <option value="14:00" class="bg-cyber-dark text-cyber-cyan">02:00 PETANG</option>
+            <option value="14:30" class="bg-cyber-dark text-cyber-cyan">02:30 PETANG</option>
+            <option value="15:00" class="bg-cyber-dark text-cyber-cyan">03:00 PETANG</option>
+            <option value="15:30" class="bg-cyber-dark text-cyber-cyan">03:30 PETANG</option>
+            <option value="16:00" class="bg-cyber-dark text-cyber-cyan">04:00 PETANG</option>
+        `;
+
+        window.tambahBlokBilik = function() {
+            bilikBlockCount++;
+            const id = bilikBlockCount;
+            const container = document.getElementById('bilikMasaContainer');
+            const div = document.createElement('div');
+            div.className = "room-block p-5 border border-cyber-cyan/30 rounded-lg bg-cyber-dark/40 relative group";
+            div.id = `blokBilik_${id}`;
+
+            let btnBuang = '';
+            let ruanganTarikhHTML = '';
+
+            if (container.children.length === 0) {
+                ruanganTarikhHTML = `
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <span class="text-xs text-cyber-cyan/70">TARIKH MULA (HH/BB/TTTT)</span>
+                            <input type="date" id="tarikh_mula_${id}" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm md:text-lg">
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-xs text-cyber-cyan/70">TARIKH TAMAT (HH/BB/TTTT)</span>
+                            <input type="date" id="tarikh_tamat_${id}" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm md:text-lg">
+                        </div>
+                    </div>
+                `;
+            } else {
+                btnBuang = `<button type="button" onclick="buangBlokBilik(${id})" class="absolute top-3 right-3 text-red-500 hover:text-white p-2 hover:bg-red-500 rounded-lg border border-red-500/30 transition-all font-bold text-xs font-orbitron" title="Buang Bilik">X BUANG</button>`;
+                ruanganTarikhHTML = `
+                    <div class="flex items-center justify-center h-full border border-dashed border-cyber-purple/30 rounded-lg p-4 bg-cyber-dark/20">
+                        <span class="text-sm text-cyber-purple/80 font-orbitron text-center">
+                            * Tarikh mula & tamat diselaraskan secara automatik dengan tetapan bilik pertama.
+                        </span>
+                    </div>
+                `;
+            }
+
+            const premisDipilih = premisSelect.value;
+            let bilikOptions = '<option value="" disabled selected class="text-gray-500">>> PILIH PREMIS DAHULU <<</option>';
+            let disabledState = 'disabled class="bilik-select cyber-input w-full px-4 py-3 rounded-lg text-lg appearance-none opacity-50 cursor-not-allowed transition-all duration-300"';
+
+            if (premisDipilih) {
+                bilikOptions = '<option value="" disabled selected class="text-gray-500">>> PILIH BILIK <<</option>';
+                dataBilik[premisDipilih].forEach(b => {
+                    bilikOptions += `<option value="${b.nilai}" class="bg-cyber-dark text-cyber-cyan">${b.label}</option>`;
+                });
+                disabledState = 'class="bilik-select cyber-input w-full px-4 py-3 rounded-lg text-lg appearance-none"';
+            }
+
+            div.innerHTML = `
+                ${btnBuang}
+                <div class="space-y-4 pt-2">
+                    <div class="space-y-2 pr-20">
+                        <label class="text-sm text-cyber-cyan font-semibold tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 bg-cyber-purple rounded-full animate-pulse"></span> JENIS BILIK <span class="text-red-500 text-lg leading-none">*</span>
+                        </label>
+                        <select id="bilik_${id}" required ${disabledState}>
+                            ${bilikOptions}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-cyber-cyan/10">
+                        ${ruanganTarikhHTML}
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <span class="text-xs text-cyber-cyan/70">MASA MULA</span>
+                                <select id="masa_mula_${id}" required class="cyber-input w-full px-2 md:px-4 py-3 rounded-lg text-sm md:text-lg appearance-none">${pilihanMasaHTML}</select>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-xs text-cyber-cyan/70">MASA TAMAT</span>
+                                <select id="masa_tamat_${id}" required class="cyber-input w-full px-2 md:px-4 py-3 rounded-lg text-sm md:text-lg appearance-none">${pilihanMasaHTML}</select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('bilikMasaContainer').appendChild(div);
+        };
+
+        window.buangBlokBilik = function(id) {
+            const blok = document.getElementById(`blokBilik_${id}`);
+            if(blok) blok.remove();
+        };
+
+        function paparRalat(mesej) {
+            document.getElementById('errorText').innerText = mesej;
+            document.getElementById('errorModal').classList.remove('hidden');
+        }
+
+        window.closeErrorModal = function() {
+            document.getElementById('errorModal').classList.add('hidden');
+        };
+
+        function formatTarikhMY(tarikhISO) {
+            if (!tarikhISO) return "";
+            const senaraiBulan = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+            const p = tarikhISO.split('-');
+            if (p.length === 3) {
+                return `${p[2]} ${senaraiBulan[parseInt(p[1]) - 1]} ${p[0]}`;
+            }
+            return tarikhISO;
+        }
+
+        // --- 7. KEMAS KINI STATUS UI (USER & ADMIN) ---
+        function renderUserStatus() {
+            if (!currentUser) return;
+            const container = document.getElementById('statusContainer');
+            const list = document.getElementById('statusList');
+
+            const tempahanMilikUser = pangkalanDataTempahan.filter(t => t.pemohon === currentUser.username);
+
+            if (tempahanMilikUser.length > 0) {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+
+            list.innerHTML = '';
+            const senaraiSusunan = [...tempahanMilikUser].reverse();
+
+            senaraiSusunan.forEach(tempahan => {
+                const div = document.createElement('div');
+                let warnaBorder, warnaBg, badge, teksMesej;
+
+                if (tempahan.status === 'pending') {
+                    warnaBorder = 'border-yellow-400';
+                    warnaBg = 'bg-yellow-400/10';
+                    badge = `<span class="px-3 py-1 bg-yellow-400 text-black font-bold text-sm rounded-full font-orbitron shadow-[0_0_10px_rgba(250,204,21,0.5)] animate-pulse">MENUNGGU</span>`;
+                    teksMesej = `<span class="text-yellow-400">Permohonan sedang disemak.</span>`;
+                } else if (tempahan.status === 'terima') {
+                    warnaBorder = 'border-cyber-cyan';
+                    warnaBg = 'bg-cyber-cyan/10';
+                    badge = `<span class="px-3 py-1 bg-cyber-cyan text-cyber-dark font-bold text-sm rounded-full font-orbitron shadow-[0_0_10px_rgba(0,240,255,0.5)]">DITERIMA</span>`;
+                    teksMesej = `<span class="text-cyber-cyan">Tempahan diluluskan (Dari: ${formatTarikhMY(tempahan.tarikhMula)} ${tempahan.masaMula} Hingga: ${formatTarikhMY(tempahan.tarikhTamat)} ${tempahan.masaTamat})</span>`;
+                } else {
+                    warnaBorder = 'border-red-500';
+                    warnaBg = 'bg-red-500/10';
+                    badge = `<span class="px-3 py-1 bg-red-500 text-white font-bold text-sm rounded-full font-orbitron shadow-[0_0_10px_rgba(239,68,68,0.5)]">DITOLAK</span>`;
+                    teksMesej = `<span class="text-red-400">Harap maklum, permohonan telah ditolak.</span>`;
+                }
+
+                div.className = `p-4 rounded-lg border ${warnaBorder} ${warnaBg} flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-all duration-500 modal-enter`;
+                div.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-2">
+                            ${badge}
+                            <span class="text-sm text-gray-300 font-bold">${tempahan.namaBilik} (${tempahan.namaPremis})</span>
+                        </div>
+                        <p class="text-sm">${teksMesej}</p>
+                    </div>
+                    <div class="text-xs text-gray-500 text-left md:text-right font-orbitron tracking-widest">
+                        WAKTU MOHON<br><span class="text-gray-300">${tempahan.timestamp}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        let adminTabMode = 'pending';
+        window.tukarTabAdmin = function(mode) {
+            adminTabMode = mode;
+
+            // Reset semua butang
+            document.getElementById('tabAdminPending').className = "flex-1 pb-2 px-3 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent text-sm md:text-base whitespace-nowrap";
+            document.getElementById('tabAdminSchedule').className = "flex-1 pb-2 px-3 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent text-sm md:text-base whitespace-nowrap";
+            document.getElementById('tabAdminHistory').className = "flex-1 pb-2 px-3 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent text-sm md:text-base whitespace-nowrap";
+            document.getElementById('tabAdminUsers').className = "flex-1 pb-2 px-3 text-gray-500 font-bold font-orbitron transition hover:text-gray-300 border-b-2 border-transparent text-sm md:text-base whitespace-nowrap";
+
+            // Sembunyikan semua panel
+            document.getElementById('senaraiAdmin').classList.add('hidden');
+            document.getElementById('senaraiJadualAdmin').classList.add('hidden');
+            document.getElementById('senaraiJadualAdmin').classList.remove('flex');
+            document.getElementById('senaraiSejarahAdmin').classList.add('hidden');
+            document.getElementById('senaraiSejarahAdmin').classList.remove('flex');
+            document.getElementById('senaraiPenggunaAdmin').classList.add('hidden');
+            document.getElementById('senaraiPenggunaAdmin').classList.remove('flex');
+
+            // Aktifkan tab dan paparan yang dipilih
+            if (mode === 'pending') {
+                document.getElementById('tabAdminPending').className = "flex-1 pb-2 px-3 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition text-sm md:text-base whitespace-nowrap";
+                document.getElementById('senaraiAdmin').classList.remove('hidden');
+            } else if (mode === 'schedule') {
+                document.getElementById('tabAdminSchedule').className = "flex-1 pb-2 px-3 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition text-sm md:text-base whitespace-nowrap";
+                document.getElementById('senaraiJadualAdmin').classList.remove('hidden');
+                document.getElementById('senaraiJadualAdmin').classList.add('flex');
+                window.renderAdminJadual();
+            } else if (mode === 'history') {
+                document.getElementById('tabAdminHistory').className = "flex-1 pb-2 px-3 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition text-sm md:text-base whitespace-nowrap";
+                document.getElementById('senaraiSejarahAdmin').classList.remove('hidden');
+                document.getElementById('senaraiSejarahAdmin').classList.add('flex');
+                window.renderAdminSejarah();
+            } else if (mode === 'users') {
+                document.getElementById('tabAdminUsers').className = "flex-1 pb-2 px-3 text-cyber-cyan border-b-2 border-cyber-cyan font-bold font-orbitron transition text-sm md:text-base whitespace-nowrap";
+                document.getElementById('senaraiPenggunaAdmin').classList.remove('hidden');
+                document.getElementById('senaraiPenggunaAdmin').classList.add('flex');
+                window.renderAdminPengguna();
+            }
+        };
+
+        window.bukaAdmin = function() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            renderAdminSenarai();
+            if (adminTabMode === 'schedule') window.renderAdminJadual();
+            if (adminTabMode === 'history') window.renderAdminSejarah();
+            if (adminTabMode === 'users') window.renderAdminPengguna();
+        };
+
+        window.tutupAdmin = function() {
+            document.getElementById('adminModal').classList.add('hidden');
+        };
+
+        function renderAdminSenarai() {
+            const list = document.getElementById('senaraiAdmin');
+            list.innerHTML = '';
+
+            const pendingList = pangkalanDataTempahan.filter(t => t.status === 'pending');
+
+            if (pendingList.length === 0) {
+                list.innerHTML = `<div class="text-center text-gray-400 py-10 font-orbitron tracking-widest text-lg">TIADA PERMOHONAN BAHARU</div>`;
+                return;
+            }
+
+            pendingList.forEach(tempahan => {
+                const div = document.createElement('div');
+                div.className = "bg-cyber-dark/80 border border-cyber-purple/50 p-5 rounded-xl flex flex-col items-start gap-4";
+
+                // Tambah pautan lampiran surat (Butang Besar Bersebelahan Lulus/Tolak)
+                let butiranLampiran = '';
+                if (tempahan.lampiranUrl && tempahan.lampiranUrl.startsWith("http")) {
+                    butiranLampiran = `<a href="${tempahan.lampiranUrl}" target="_blank" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 bg-blue-500/20 border border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white font-bold rounded transition-colors font-orbitron shadow-[0_0_15px_rgba(59,130,246,0.3)]">📄 BUKA SURAT PERMOHONAN</a>`;
+                } else {
+                    butiranLampiran = `<button type="button" disabled class="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-2 bg-gray-600/20 border border-gray-600 text-gray-500 font-bold rounded font-orbitron cursor-not-allowed">TIADA SURAT / GAGAL MUAT NAIK</button>`;
+                }
+
+                div.innerHTML = `
+                    <div class="w-full">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-cyber-cyan font-bold text-lg pr-2">${tempahan.nama} <span class="text-sm font-normal text-gray-400">(${tempahan.organisasi})</span></h4>
+                            <div class="flex flex-col items-end gap-2 flex-shrink-0">
+                                <span class="text-xs px-2 py-1 bg-cyber-dark text-gray-400 border border-gray-600 rounded whitespace-nowrap">ID: ${tempahan.pemohon}</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 text-sm font-orbitron mb-2">${tempahan.namaBilik} | ${tempahan.namaPremis}</p>
+                        <div class="flex flex-wrap gap-4 text-xs text-cyber-purple">
+                            <span>MULA: ${formatTarikhMY(tempahan.tarikhMula)} [${tempahan.masaMula}]</span>
+                            <span>TAMAT: ${formatTarikhMY(tempahan.tarikhTamat)} [${tempahan.masaTamat}]</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-3 w-full border-t border-cyber-purple/30 pt-4 mt-2">
+                        ${butiranLampiran}
+                        <div class="hidden md:block flex-1"></div>
+                        <button onclick="kemaskiniStatus('${tempahan.id}', 'terima')" class="flex-1 md:flex-none px-8 py-2 bg-cyber-cyan/10 border border-cyber-cyan text-cyber-cyan hover:bg-cyber-cyan hover:text-black font-bold rounded transition-colors font-orbitron">
+                            LULUS
+                        </button>
+                        <button onclick="kemaskiniStatus('${tempahan.id}', 'tolak')" class="flex-1 md:flex-none px-8 py-2 bg-red-500/10 border border-red-500 text-red-500 hover:bg-red-500 hover:text-white font-bold rounded transition-colors font-orbitron">
+                            TOLAK
+                        </button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        window.renderAdminJadual = function() {
+            const tbody = document.getElementById('jadualBilikAdmin');
+            tbody.innerHTML = '';
+
+            const premisFilter = document.getElementById('filterPremisAdmin').value;
+            let jadualList = pangkalanDataTempahan.filter(t => t.status === 'terima');
+
+            if (premisFilter !== 'semua') {
+                jadualList = jadualList.filter(t => t.premis === premisFilter);
+            }
+
+            jadualList.sort((a, b) => new Date(`${a.tarikhMula}T${a.masaMula}`) - new Date(`${b.tarikhMula}T${b.masaMula}`));
+
+            if (jadualList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-gray-400 py-10 font-orbitron tracking-widest text-sm">TIADA JADUAL DILULUSKAN UNTUK PREMIS INI</td></tr>`;
+                return;
+            }
+
+            jadualList.forEach(tempahan => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-cyber-cyan/10 hover:bg-cyber-cyan/5 transition-colors group";
+
+                let butangSurat = '';
+                if (tempahan.lampiranUrl && tempahan.lampiranUrl.startsWith("http")) {
+                    butangSurat = `<a href="${tempahan.lampiranUrl}" target="_blank" class="w-full px-2 py-1 md:px-3 md:py-1.5 bg-blue-500/20 border border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white rounded text-[10px] md:text-xs font-bold font-orbitron transition-all shadow-[0_0_10px_rgba(59,130,246,0.2)] block mb-2 text-center">📄 BUKA SURAT</a>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-3 py-4 align-top">
+                        <div class="font-bold text-white text-sm md:text-base">${tempahan.nama}</div>
+                        <div class="text-xs text-gray-400 mt-1">${tempahan.organisasi}</div>
+                    </td>
+                    <td class="p-3 py-4 align-top">
+                        <div class="text-cyber-cyan font-bold text-sm md:text-base">${tempahan.namaBilik}</div>
+                        <div class="text-xs text-cyber-purple font-orbitron mt-1">${tempahan.namaPremis}</div>
+                    </td>
+                    <td class="p-3 py-4 align-top">
+                        <div class="text-gray-300 text-sm">${formatTarikhMY(tempahan.tarikhMula)}</div>
+                        <div class="text-xs text-cyber-cyan/70 font-orbitron mt-1">${tempahan.masaMula}</div>
+                    </td>
+                    <td class="p-3 py-4 align-top">
+                        <div class="text-gray-300 text-sm">${formatTarikhMY(tempahan.tarikhTamat)}</div>
+                        <div class="text-xs text-cyber-cyan/70 font-orbitron mt-1">${tempahan.masaTamat}</div>
+                    </td>
+                    <td class="p-3 py-4 align-top text-right">
+                        ${butangSurat}
+                        <button type="button" onclick="kemaskiniStatus('${tempahan.id}', 'tolak')" class="w-full px-2 py-1 md:px-3 md:py-1.5 bg-red-500/20 border border-red-500 text-red-400 hover:bg-red-500 hover:text-white rounded text-[10px] md:text-xs font-bold font-orbitron transition-all shadow-[0_0_10px_rgba(239,68,68,0.2)] block text-center">
+                            BATAL KELULUSAN
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // FUNGSI BAHARU: Papar Sejarah Keseluruhan (Admin)
+        window.renderAdminSejarah = function() {
+            const tbody = document.getElementById('jadualSejarahAdmin');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            // Susun dari rekod terkini ke paling lama
+            let sejarahList = [...pangkalanDataTempahan].reverse();
+
+            if (sejarahList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-gray-400 py-10 font-orbitron tracking-widest text-sm">TIADA REKOD SEJARAH PERMOHONAN</td></tr>`;
+                return;
+            }
+
+            sejarahList.forEach(tempahan => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-cyber-cyan/10 hover:bg-cyber-cyan/5 transition-colors group";
+
+                let statusBadge = '';
+                if(tempahan.status === 'terima') statusBadge = '<span class="px-3 py-1 bg-green-500/20 border border-green-500 text-green-400 rounded text-xs font-bold shadow-[0_0_10px_rgba(34,197,94,0.2)]">LULUS</span>';
+                else if(tempahan.status === 'tolak') statusBadge = '<span class="px-3 py-1 bg-red-500/20 border border-red-500 text-red-400 rounded text-xs font-bold shadow-[0_0_10px_rgba(239,68,68,0.2)]">DITOLAK</span>';
+                else statusBadge = '<span class="px-3 py-1 bg-yellow-400/20 border border-yellow-400 text-yellow-400 rounded text-xs font-bold shadow-[0_0_10px_rgba(250,204,21,0.2)]">MENUNGGU</span>';
+
+                let butiranLampiran = '';
+                if (tempahan.lampiranUrl && tempahan.lampiranUrl.startsWith("http")) {
+                    butiranLampiran = `<br><a href="${tempahan.lampiranUrl}" target="_blank" class="mt-2 inline-block text-[10px] px-2 py-1 bg-blue-500/20 text-blue-400 border border-blue-500 rounded hover:bg-blue-500 hover:text-white transition shadow-[0_0_10px_rgba(59,130,246,0.3)]">📄 LIHAT SURAT</a>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-3 py-4 align-top">
+                        <div class="font-bold text-white text-sm md:text-base">${tempahan.nama}</div>
+                        <div class="text-xs text-gray-400 mt-1">${tempahan.organisasi}</div>
+                        ${butiranLampiran}
+                    </td>
+                    <td class="p-3 py-4 align-top">
+                        <div class="text-cyber-cyan font-bold text-sm md:text-base">${tempahan.namaBilik}</div>
+                        <div class="text-xs text-cyber-purple font-orbitron mt-1">${tempahan.namaPremis}</div>
+                    </td>
+                    <td class="p-3 py-4 align-top">
+                        <div class="text-gray-300 text-sm">${formatTarikhMY(tempahan.tarikhMula)}</div>
+                        <div class="text-xs text-cyber-cyan/70 font-orbitron mt-1">${tempahan.masaMula} - ${tempahan.masaTamat}</div>
+                    </td>
+                    <td class="p-3 py-4 align-top text-center">
+                        <div class="mb-2 mt-1">${statusBadge}</div>
+                        <div class="text-[10px] text-gray-500 font-orbitron tracking-widest uppercase">ID: ${tempahan.id}</div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // FUNGSI BAHARU: Papar Pengguna Sistem (Admin)
+        window.renderAdminPengguna = function() {
+            const tbody = document.getElementById('jadualPenggunaAdmin');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (usersDB.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-gray-400 py-10 font-orbitron tracking-widest text-sm">TIADA REKOD PENGGUNA</td></tr>`;
+                return;
+            }
+
+            usersDB.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-cyber-cyan/10 hover:bg-cyber-cyan/5 transition-colors group";
+
+                let roleBadge = user.role === 'admin'
+                    ? '<span class="px-2 py-1 bg-yellow-400/20 text-yellow-400 border border-yellow-400 rounded text-[10px] font-bold shadow-[0_0_5px_rgba(250,204,21,0.3)]">ADMIN</span>'
+                    : '<span class="px-2 py-1 bg-cyber-purple/20 text-cyber-purple border border-cyber-purple rounded text-[10px] font-bold shadow-[0_0_5px_rgba(188,19,254,0.3)]">USER</span>';
+
+                tr.innerHTML = `
+                    <td class="p-3 py-4 align-top font-bold text-white text-sm md:text-base">${user.username}</td>
+                    <td class="p-3 py-4 align-top text-gray-300 text-sm">${user.email || '-'}</td>
+                    <td class="p-3 py-4 align-top text-cyber-cyan text-sm font-mono tracking-widest">${user.password}</td>
+                    <td class="p-3 py-4 align-top">${roleBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // Simpan Data Status ke Firebase Firestore
+        window.kemaskiniStatus = async function(idTempahan, statusBaharu) {
+            const tempahan = pangkalanDataTempahan.find(t => t.id === idTempahan);
+            if (tempahan) {
+                tempahan.status = statusBaharu;
+
+                // Kemas kini ke Firebase (jika awan disambungkan)
+                if (db) {
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', idTempahan), tempahan);
+                    } catch (error) {
+                        console.error("Gagal simpan status:", error);
+                    }
+                } else {
+                    // Segarkan jadual web secara tempatan jika di luar Firebase
+                    renderAdminSenarai();
+                    if (adminTabMode === 'schedule') window.renderAdminJadual();
+                    if (adminTabMode === 'history') window.renderAdminSejarah();
+                }
+
+                // Kemas kini ke Google Sheet
+                const googleSheetURL = "https://script.google.com/macros/s/AKfycbzT2zd_m66W-Q_1-uiA94jElPE-GyqK9xGk3mDKSm_k5dQDrgbn6MSpkkY-Bp5pCBxz/exec";
+                try {
+                    fetch(googleSheetURL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            action: "update",
+                            id: idTempahan,
+                            status: statusBaharu,
+                            fullData: tempahan // KEMAS KINI: Hantar data penuh untuk salinan ke Jadual
+                        })
+                    }).catch(e => console.log("Ralat kemaskini Google Sheet", e));
+                } catch(e) {}
+            }
+        };
+
+        // --- 8. HANTAR DATA BORANG KE FIREBASE, GOOGLE SHEET & TELEGRAM ---
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const premisID = premisSelect.value;
+            const premisNama = premisSelect.options[premisSelect.selectedIndex].text;
+            const noTelefon = document.getElementById('telefon').value;
+            const emelRasmi = document.getElementById('email').value;
+            const pemohonNama = document.getElementById('nama').value;
+            const pemohonOrg = document.getElementById('organisasi').value;
+
+            // Proses Muat Naik Fail & Status Menunggu (Loading)
+            const fileInput = document.getElementById('surat');
+            let fileObj = null;
+
+            const submitBtn = document.querySelector('#bookingForm button[type="submit"]');
+            const originalBtnHtml = submitBtn.innerHTML;
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    paparRalat("Sistem menolak: Saiz fail melebihi 5MB.");
+                    return;
+                }
+
+                // Tunjuk status loading pada butang
+                submitBtn.innerHTML = `<span class="animate-pulse text-yellow-400 font-bold">MEMUAT NAIK SURAT & MEMPROSES... SILA TUNGGU</span>`;
+                submitBtn.disabled = true;
+
+                try {
+                    const base64Data = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.readAsDataURL(file);
+                        reader.onload = () => resolve(reader.result.split(',')[1]);
+                        reader.onerror = error => reject(error);
+                    });
+                    fileObj = {
+                        name: file.name,
+                        type: file.type,
+                        data: base64Data
+                    };
+                } catch (err) {
+                    paparRalat("Gagal membaca fail surat. Sila muat naik semula.");
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                    return;
+                }
+            }
+
+            const container = document.getElementById('bilikMasaContainer');
+            const senaraiBlok = container.querySelectorAll('.room-block');
+            const tempahanBaruLompok = [];
+            let adaRalat = false;
+
+            let tarikhRujukanMula = null;
+            let tarikhRujukanTamat = null;
+            const semakanDBKolektif = [...pangkalanDataTempahan];
+
+            for (let i = 0; i < senaraiBlok.length; i++) {
+                const idString = senaraiBlok[i].id.split('_')[1];
+                const bilikSelect = document.getElementById(`bilik_${idString}`);
+                const bilikID = bilikSelect.value;
+                const bilikNama = bilikSelect.options[bilikSelect.selectedIndex].text;
+
+                const masaMula = document.getElementById(`masa_mula_${idString}`).value;
+                const masaTamat = document.getElementById(`masa_tamat_${idString}`).value;
+
+                let tarikhMula, tarikhTamat;
+
+                if (i === 0) {
+                    tarikhMula = document.getElementById(`tarikh_mula_${idString}`).value;
+                    tarikhTamat = document.getElementById(`tarikh_tamat_${idString}`).value;
+                    tarikhRujukanMula = tarikhMula;
+                    tarikhRujukanTamat = tarikhTamat;
+                } else {
+                    tarikhMula = tarikhRujukanMula;
+                    tarikhTamat = tarikhRujukanTamat;
+                }
+
+                const datetimeMula = new Date(`${tarikhMula}T${masaMula}`);
+                const datetimeTamat = new Date(`${tarikhTamat}T${masaTamat}`);
+
+                if (masaMula < "08:00" || masaTamat > "16:00") {
+                    paparRalat("Sistem menolak: Waktu tempahan hanya dibenarkan di antara 8:00 pagi hingga 4:00 petang.");
+                    adaRalat = true; break;
+                }
+
+                if (datetimeTamat <= datetimeMula) {
+                    paparRalat(`Sistem menolak (Bilik ${i+1}): Tarikh & Masa tamat mestilah selepas waktu mula.`);
+                    adaRalat = true; break;
+                }
+
+                const adaPertindihan = semakanDBKolektif.find(tempahan => {
+                    if (tempahan.status === 'tolak') return false;
+                    if (tempahan.premis === premisID && tempahan.bilik === bilikID) {
+                        const rekodMula = new Date(`${tempahan.tarikhMula}T${tempahan.masaMula}`);
+                        const rekodTamat = new Date(`${tempahan.tarikhTamat}T${tempahan.masaTamat}`);
+                        return (datetimeMula < rekodTamat && datetimeTamat > rekodMula);
+                    }
+                    return false;
+                });
+
+                if (adaPertindihan) {
+                    const statusPertindihan = adaPertindihan.status === 'terima' ? 'telah diluluskan' : 'sedang menunggu kelulusan pengguna lain';
+                    const mesejTolak = `Pertindihan dikesan pada ${bilikNama}. Bilik ini ${statusPertindihan} dari ${formatTarikhMY(adaPertindihan.tarikhMula)} (${adaPertindihan.masaMula}) hingga ${formatTarikhMY(adaPertindihan.tarikhTamat)} (${adaPertindihan.masaTamat}). Sila semak semula slot masa.`;
+                    paparRalat(`Harap Maklum: ${mesejTolak}`);
+                    adaRalat = true; break;
+                }
+
+                const dataBilikSatu = {
+                    id: 'ID-' + Math.random().toString(36).substr(2, 9),
+                    pemohon: currentUser.username,
+                    nama: pemohonNama,
+                    telefon: noTelefon,
+                    emel: emelRasmi,
+                    organisasi: pemohonOrg,
+                    premis: premisID,
+                    bilik: bilikID,
+                    namaPremis: premisNama,
+                    namaBilik: bilikNama,
+                    tarikhMula: tarikhMula,
+                    tarikhTamat: tarikhTamat,
+                    masaMula: masaMula,
+                    masaTamat: masaTamat,
+                    status: 'pending',
+                    timestamp: new Date().toLocaleString(),
+                    lampiranUrl: '' // Kosong buat masa ini, akan dipulangkan oleh Google Script
+                };
+
+                tempahanBaruLompok.push(dataBilikSatu);
+                semakanDBKolektif.push(dataBilikSatu);
+            }
+
+            if (adaRalat) {
+                submitBtn.innerHTML = originalBtnHtml;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            // 1. Simpan Ke Google Sheet & Muat Naik Fail Secara Serentak (Melalui Apps Script)
+            const googleSheetURL = "https://script.google.com/macros/s/AKfycbzT2zd_m66W-Q_1-uiA94jElPE-GyqK9xGk3mDKSm_k5dQDrgbn6MSpkkY-Bp5pCBxz/exec"; // Gantikan jika URL deploy bertukar
+            let driveFileUrl = "Tiada Fail";
+
+            try {
+                // Nota: Kita buang ciri 'no-cors' supaya JS boleh baca respon JSON yang dihantar Apps Script
+                const res = await fetch(googleSheetURL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: "create",
+                        file: fileObj,
+                        dataArr: tempahanBaruLompok
+                    })
+                });
+
+                const resText = await res.text();
+                try {
+                    const resData = JSON.parse(resText);
+                    if(resData && resData.fileUrl) {
+                        driveFileUrl = resData.fileUrl;
+                    }
+                } catch(e) {
+                    console.log("Respon dari Google bukan JSON", resText);
+                }
+            } catch (e) {
+                console.log("Amaran: Isu sambungan lintas dengan Google Sheet", e);
+            }
+
+            // Selepas berjaya upload, masukkan Link Drive ke dalam setiap data sebelum simpan ke Firebase
+            tempahanBaruLompok.forEach(t => t.lampiranUrl = driveFileUrl);
+
+            // 2. Simpan ke Firebase (Wajib untuk UI Dashboard Web Jika Dalam Servis Pelayan)
+            if (db) {
+                try {
+                    for (const tempahan of tempahanBaruLompok) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', tempahan.id), tempahan);
+                    }
+                } catch (error) {
+                    console.error("Gagal menyimpan data ke Firebase", error);
+                    paparRalat("Sistem pangkalan data gagal disambungkan. Sila cuba sebentar lagi.");
+                    submitBtn.innerHTML = originalBtnHtml;
+                    submitBtn.disabled = false;
+                    return;
+                }
+            } else {
+                // Simpan dalam ingatan lokal sistem web jika pelayan Firebase ditutup
+                tempahanBaruLompok.forEach(t => pangkalanDataTempahan.push(t));
+                renderUserStatus();
+            }
+
+            // --- 3. HANTAR NOTIFIKASI AUTOMATIK KE TELEGRAM ---
+            // SILA MASUKKAN TOKEN BOT & CHAT ID GROUP ANDA DI BAWAH
+            const telegramBotToken = "8643407968:AAENh_1U4md4UNxtyZlmFCQqeljM4E53GbQ";
+            const telegramChatId = "808182290";
+
+            if (telegramBotToken !== "") {
+                let butiranBilikWA = "";
+                tempahanBaruLompok.forEach((t, index) => {
+                    butiranBilikWA += `\n*Slot ${index + 1}:* ${t.namaBilik}\n*Tarikh:* ${formatTarikhMY(t.tarikhMula)} hingga ${formatTarikhMY(t.tarikhTamat)}\n*Masa:* ${t.masaMula} hingga ${t.masaTamat}\n`;
+                });
+
+                const mesejTelegram = `*PERMOHONAN TEMPAHAN BAHARU* 🔔\n\nTerdapat permohonan sedang menunggu kelulusan.\n\n*Pemohon:* ${pemohonNama} (${pemohonOrg})\n*Telefon:* ${noTelefon}\n*Premis:* ${premisNama}\n${butiranBilikWA}\nSila semak di sistem pentadbir.`;
+
+                const telegramUrl = `https://api.telegram.org/bot${telegramBotToken}/sendMessage`;
+                try {
+                    await fetch(telegramUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: telegramChatId,
+                            text: mesejTelegram,
+                            parse_mode: 'Markdown'
+                        })
+                    });
+                } catch (e) {
+                    console.log("Ralat penghantaran Telegram:", e);
+                }
+            }
+
+            // 4. Papar Tetingkap (Modal) Berjaya
+            submitBtn.innerHTML = originalBtnHtml;
+            submitBtn.disabled = false;
+
+            document.getElementById('displayRoom').innerText = `${tempahanBaruLompok.length} slot bilik di ${premisNama}`;
+            document.getElementById('successModal').classList.remove('hidden');
+        });
+
+        window.closeModal = function() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('bookingForm').reset();
+
+            document.getElementById('bilikMasaContainer').innerHTML = '';
+            bilikBlockCount = 0;
+            window.tambahBlokBilik();
+
+            const bilikSelectBaru = document.getElementById(`bilik_${bilikBlockCount}`);
+            if(bilikSelectBaru) {
+                bilikSelectBaru.innerHTML = '<option value="" disabled selected class="text-gray-500">>> PILIH PREMIS DAHULU <<</option>';
+                bilikSelectBaru.disabled = true;
+                bilikSelectBaru.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        };
+
+        // --- 9. BOOT SISTEM ---
+        initAuthUI();
+        window.tambahBlokBilik();
+
+    </script>
+</body>
+</html>
